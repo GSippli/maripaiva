@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Tenancy\TenantAtual;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -21,6 +24,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Em produção, todos os links gerados usam HTTPS.
+        if ($this->app->isProduction()) {
+            URL::forceScheme('https');
+        }
+
+        // Permissões por perfil.
+        // Secretária: apenas a agenda. Médico(a): acesso total.
+        Gate::define('usar-agenda', fn (User $u) => $u->ativo);
+        Gate::define('configurar', fn (User $u) => $u->ehMedico());
+        Gate::define('gerenciar-pacientes', fn (User $u) => $u->ehMedico());
+        Gate::define('gerenciar-usuarios', fn (User $u) => $u->ehMedico());
+        Gate::define('ver-auditoria', fn (User $u) => $u->ehMedico());
     }
 }

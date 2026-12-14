@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Middleware\CabecalhosSeguranca;
 use App\Http\Middleware\IdentificarTenant;
+use App\Http\Middleware\UsuarioAtivo;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,10 +15,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Toda rota web pertence a um cliente (tenant), identificado pelo domínio.
         $middleware->web(prepend: [
+            // HTTPS obrigatório (produção) e cabeçalhos de segurança.
+            CabecalhosSeguranca::class,
+            // Toda rota web pertence a um cliente (tenant), identificado pelo domínio.
             IdentificarTenant::class,
         ]);
+
+        $middleware->alias(['ativo' => UsuarioAtivo::class]);
+
+        $middleware->redirectGuestsTo(fn () => route('login'));
+        $middleware->redirectUsersTo(fn () => route('painel.inicio'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

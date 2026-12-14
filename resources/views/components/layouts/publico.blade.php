@@ -3,14 +3,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="{{ $tema->corPrimaria() }}">
-    <meta name="robots" content="noindex">
-    <title>{{ $titulo ? $titulo.' · ' : '' }}{{ $tenant->nome }}</title>
-
-    @vite(['resources/css/app.css', 'resources/js/app.js', ...$tema->arquivosDeFonte()])
-    <style>{!! $tema->css() !!}</style>
+    <x-layouts.cabeca :titulo="$titulo" />
 </head>
 <body class="min-h-screen bg-fundo font-sans text-lg text-texto antialiased">
     <a href="#conteudo" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded focus:bg-white focus:p-3">

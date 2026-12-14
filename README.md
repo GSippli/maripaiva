@@ -35,7 +35,16 @@ npm run build
 php artisan serve
 ```
 
-Abra http://localhost:8000.
+Abra http://localhost:8000 (página da paciente) e http://localhost:8000/painel (painel).
+
+Usuários de exemplo criados pelo seeder (somente em desenvolvimento):
+
+| E-mail | Senha | Perfil |
+|---|---|---|
+| `medico@exemplo.test` | `senha-local-123` | Médico(a): acesso total |
+| `secretaria@exemplo.test` | `senha-local-123` | Secretária(o): apenas agenda |
+
+E-mails de recuperação de senha vão para `storage/logs/` em desenvolvimento (`MAIL_MAILER=log`).
 
 Para desenvolver com recarga automática do CSS/JS, rode `npm run dev` em outro terminal.
 
@@ -155,6 +164,31 @@ Confira o caminho do PHP 8.3 no servidor (`which php` via SSH). Em algumas conta
 ### 2.7 HTTPS
 
 cPanel → **SSL/TLS Status** → execute o **AutoSSL** para o domínio. O sistema força HTTPS em produção.
+
+### 2.8 Implantar um cliente (médico/clínica)
+
+Cada cliente é identificado pelo domínio. Na implantação:
+
+```bash
+# Cliente novo (valores padrão de config/tenancy.php)
+php artisan tenant:criar "Dra. Fulana de Tal" agenda.fulana.com.br --especialidade="Pediatria"
+
+# Mais um domínio para o mesmo cliente
+php artisan tenant:dominio dra-fulana-de-tal www.fulana.com.br --principal
+
+# Usuários do painel (a senha provisória aparece uma única vez)
+php artisan usuario:criar dra-fulana-de-tal fulana@email.com --nome="Dra. Fulana" --perfil=medico
+php artisan usuario:criar dra-fulana-de-tal recepcao@email.com --nome="Joana" --perfil=secretaria
+```
+
+Para a Dra. Marianna Paiva existe um seeder com a identidade visual já configurada. Defina
+`IMPLANTACAO_DOMINIO` no `.env` e rode:
+
+```bash
+php artisan db:seed --class="Database\Seeders\Clientes\MariannaPaivaSeeder" --force
+```
+
+Cada novo domínio também precisa existir no cPanel apontando para a pasta `public/` (passo 2.2).
 
 ---
 
