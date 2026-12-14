@@ -33,6 +33,10 @@
                     <p class="text-sm text-texto/75">PNG, JPG ou WEBP, até 1 MB. De preferência horizontal e com fundo transparente.</p>
                     @error('logo')<p class="text-sm font-medium text-red-700">{{ $message }}</p>@enderror
                 </div>
+                <label class="flex items-start gap-3">
+                    <input type="checkbox" name="logo_com_nome" value="1" @checked(old('logo_com_nome', $marca['logo_com_nome'] ?? false)) class="mt-1 h-5 w-5">
+                    <span>Mostrar o nome ao lado do logo <span class="block text-sm text-texto/75">Marque se o logo for só um símbolo ou monograma, sem o nome escrito.</span></span>
+                </label>
             </fieldset>
         </div>
 

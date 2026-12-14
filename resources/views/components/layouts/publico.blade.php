@@ -13,7 +13,15 @@
 
     <header class="border-b border-destaque/60 bg-white/70">
         <div class="mx-auto flex max-w-2xl items-center gap-4 px-5 py-4">
-            @if ($tema->urlLogo())
+            @if ($tema->urlLogo() && ($tenant->marca['logo_com_nome'] ?? false))
+                <img src="{{ $tema->urlLogo() }}" alt="" class="h-14 w-auto">
+                <div>
+                    <p class="font-titulo text-2xl font-semibold leading-tight text-primaria-escura">{{ $tenant->nome }}</p>
+                    @if ($tenant->especialidade)
+                        <p class="text-base text-texto/80">{{ $tenant->especialidade }}</p>
+                    @endif
+                </div>
+            @elseif ($tema->urlLogo())
                 <img src="{{ $tema->urlLogo() }}" alt="{{ $tenant->nome }}" class="h-14 w-auto">
             @else
                 <div>

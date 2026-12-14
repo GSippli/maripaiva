@@ -9,7 +9,10 @@
     <x-aviso-demonstracao />
     <main class="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-10">
         <div class="mb-8 text-center">
-            @if ($tema->urlLogo())
+            @if ($tema->urlLogo() && ($tenant->marca['logo_com_nome'] ?? false))
+                <img src="{{ $tema->urlLogo() }}" alt="" class="mx-auto h-16 w-auto">
+                <p class="mt-2 font-titulo text-2xl font-semibold text-primaria-escura">{{ $tenant->nome }}</p>
+            @elseif ($tema->urlLogo())
                 <img src="{{ $tema->urlLogo() }}" alt="{{ $tenant->nome }}" class="mx-auto h-16 w-auto">
             @else
                 <p class="font-titulo text-2xl font-semibold text-primaria-escura">{{ $tenant->nome }}</p>

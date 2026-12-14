@@ -55,6 +55,7 @@ class MarcaController extends Controller
             'registro_profissional' => ['nullable', 'string', 'max:60'],
             'fonte_titulo' => ['required', Rule::in(array_keys(config('fontes')))],
             'fonte_texto' => ['required', Rule::in(array_keys(config('fontes')))],
+            'logo_com_nome' => ['nullable', 'boolean'],
             'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024', 'dimensions:min_width=64,min_height=64,max_width=4000,max_height=4000'],
         ] + array_fill_keys(array_keys(self::CORES), $hex), [
             'regex' => 'Use uma cor no formato #RRGGBB.',
@@ -64,7 +65,8 @@ class MarcaController extends Controller
         $antes = ['nome' => $tenant->nome, 'marca' => $tenant->marca];
 
         $marca = array_merge($tenant->marca ?? [], collect($dados)->only([...array_keys(self::CORES), 'fonte_titulo', 'fonte_texto'])
-            ->map(fn ($v) => is_string($v) && str_starts_with($v, '#') ? strtoupper($v) : $v)->all());
+            ->map(fn ($v) => is_string($v) && str_starts_with($v, '#') ? strtoupper($v) : $v)->all(),
+            ['logo_com_nome' => $request->boolean('logo_com_nome')]);
 
         $tenant->update([
             'nome' => $dados['nome'],

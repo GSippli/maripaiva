@@ -5,6 +5,7 @@ namespace Tests\Feature\Aplicativo;
 use App\Models\RegistroAuditoria;
 use App\Models\Tenant;
 use App\Models\User;
+use Database\Seeders\Clientes\MariannaPaivaSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -174,6 +175,41 @@ class AplicativoEMarcaTest extends TestCase
         Storage::disk('local')->assertMissing($caminho);
         $this->assertNull($this->tenant->refresh()->marca['logo'] ?? null);
         $this->get($this->url('/marca/logo'))->assertNotFound();
+    }
+
+    public function test_logo_com_nome_ao_lado(): void
+    {
+        $medico = User::factory()->create();
+
+        $this->actingAs($medico)->post($this->url('/painel/configuracoes/marca'), $this->dadosMarca([
+            'logo' => UploadedFile::fake()->image('monograma.png', 300, 300),
+            'logo_com_nome' => '1',
+        ]))->assertSessionHasNoErrors();
+
+        $this->assertTrue($this->tenant->refresh()->marca['logo_com_nome']);
+        $pagina = $this->get($this->url('/'))->assertOk()->getContent();
+        // O logo vira decorativo e o nome aparece escrito
+        $this->assertMatchesRegularExpression('#<img src="/marca/logo\?v=[a-f0-9]{8}" alt=""#', $pagina);
+        $this->assertStringContainsString('Clínica Médica', $pagina);
+
+        // Desmarcado: volta a ser só o logo, com o nome no texto alternativo
+        $this->actingAs($medico)->post($this->url('/painel/configuracoes/marca'), $this->dadosMarca())->assertSessionHasNoErrors();
+        $this->assertFalse($this->tenant->refresh()->marca['logo_com_nome']);
+        $this->assertMatchesRegularExpression('#<img src="/marca/logo\?v=[a-f0-9]{8}" alt="Dra. Marianna Paiva"#', $this->get($this->url('/'))->getContent());
+    }
+
+    public function test_implantacao_da_cliente_instala_o_monograma(): void
+    {
+        $this->seed(MariannaPaivaSeeder::class);
+        $cliente = Tenant::where('slug', 'marianna-paiva')->first();
+
+        Storage::disk('local')->assertExists($cliente->marca['logo']);
+        $this->assertTrue($cliente->marca['logo_com_nome']);
+        $this->assertSame('#F4EBE2', $cliente->marca['cor_fundo']);
+
+        // Rodar de novo não perde o logo
+        $this->seed(MariannaPaivaSeeder::class);
+        Storage::disk('local')->assertExists($cliente->refresh()->marca['logo']);
     }
 
     public function test_logo_svg_ou_grande_demais_e_recusado(): void

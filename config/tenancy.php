@@ -25,7 +25,8 @@ return [
         'cor_texto' => '#111827',      // Texto principal
         'fonte_titulo' => 'plus-jakarta-sans',
         'fonte_texto' => 'plus-jakarta-sans',
-        'logo' => null,                // Caminho no disco "public" (storage/app/public/...)
+        'logo' => null,                // Caminho no disco "local" (storage/app/private/marcas/...)
+        'logo_com_nome' => false,      // true quando o logo é só um símbolo: o nome aparece escrito ao lado
     ],
 
     /*
