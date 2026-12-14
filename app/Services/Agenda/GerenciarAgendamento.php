@@ -7,6 +7,8 @@ use App\Enums\StatusAgendamento;
 use App\Events\AgendamentoCancelado;
 use App\Events\AgendamentoRemarcado;
 use App\Models\Agendamento;
+use App\Models\Local;
+use App\Models\TipoConsulta;
 use App\Services\Agenda\Exceptions\HorarioIndisponivel;
 use App\Services\Auditoria;
 use App\Tenancy\TenantAtual;
@@ -94,5 +96,88 @@ class GerenciarAgendamento
         });
 
         AgendamentoRemarcado::dispatch($agendamento);
+    }
+
+    /**
+     * Alteração pela equipe: tipo, local, data/hora e observação.
+     * Se a data/hora mudar, conta como remarcação (volta para "agendado").
+     */
+    public function alterarPeloPainel(Agendamento $agendamento, TipoConsulta $tipo, Local $local, CarbonImmutable $inicio, ?string $observacao, bool $encaixe = false): void
+    {
+        $remarcou = false;
+
+        $this->agendar->comTrava(function () use ($agendamento, $tipo, $local, $inicio, $observacao, $encaixe, &$remarcou) {
+            $agendamento->refresh();
+
+            if ($agendamento->status === StatusAgendamento::Cancelado) {
+                throw new \LogicException('Agendamento cancelado não pode ser alterado.');
+            }
+
+            $antes = $this->agendar->resumo($agendamento) + ['observacao' => $agendamento->observacao];
+            $mudouHorario = ! $agendamento->inicio->equalTo($inicio)
+                || $agendamento->tipo_consulta_id !== $tipo->id
+                || $agendamento->local_id !== $local->id;
+
+            if ($mudouHorario) {
+                $livre = $this->calculadora->estaLivre($tipo, $local, $inicio, regrasPaciente: false, ignorarAgendamentoId: $agendamento->id);
+
+                if (! $livre && ! $encaixe) {
+                    throw new HorarioIndisponivel;
+                }
+            }
+
+            $remarcou = ! $agendamento->inicio->equalTo($inicio);
+
+            $agendamento->fill([
+                'tipo_consulta_id' => $tipo->id,
+                'local_id' => $local->id,
+                'inicio' => $inicio->utc(),
+                'fim' => $inicio->utc()->addMinutes($tipo->duracao_minutos),
+                'observacao' => $observacao,
+            ]);
+
+            if ($remarcou) {
+                $agendamento->status = StatusAgendamento::Agendado;
+            }
+
+            if (! $agendamento->isDirty()) {
+                return;
+            }
+
+            $agendamento->save();
+
+            $this->auditoria->registrar($remarcou ? AcaoAuditoria::Remarcou : AcaoAuditoria::Alterou, $agendamento,
+                $remarcou ? 'Remarcado no painel' : 'Alterado no painel', [
+                    'antes' => $antes,
+                    'depois' => $this->agendar->resumo($agendamento) + ['observacao' => $agendamento->observacao],
+                ]);
+        });
+
+        if ($remarcou) {
+            AgendamentoRemarcado::dispatch($agendamento);
+        }
+    }
+
+    /**
+     * Agendado → confirmado → compareceu/faltou (e correções entre eles).
+     * Cancelar tem método próprio.
+     */
+    public function mudarStatus(Agendamento $agendamento, StatusAgendamento $novo): void
+    {
+        if ($novo === StatusAgendamento::Cancelado) {
+            throw new \InvalidArgumentException('Use cancelar().');
+        }
+
+        if ($agendamento->status === StatusAgendamento::Cancelado || $agendamento->status === $novo) {
+            return;
+        }
+
+        $antes = $agendamento->status->value;
+        $agendamento->update(['status' => $novo]);
+
+        $this->auditoria->registrar(AcaoAuditoria::Alterou, $agendamento, 'Status: '.$novo->rotulo(), [
+            'antes' => ['status' => $antes],
+            'depois' => ['status' => $novo->value],
+        ]);
     }
 }

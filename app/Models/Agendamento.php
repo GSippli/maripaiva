@@ -29,12 +29,13 @@ class Agendamento extends Model
         'status', 'origem', 'observacao', 'cancelado_em', 'cancelado_por',
     ];
 
-    protected $hidden = ['token_gestao_hash'];
+    protected $hidden = ['token_gestao_hash', 'token_gestao_cifrado'];
 
     protected function casts(): array
     {
         return [
             'inicio' => 'immutable_datetime',
+            'token_gestao_cifrado' => 'encrypted',
             'fim' => 'immutable_datetime',
             'cancelado_em' => 'immutable_datetime',
             'status' => StatusAgendamento::class,
@@ -71,5 +72,20 @@ class Agendamento extends Model
     public function scopeSobrepondo(Builder $query, \DateTimeInterface $inicio, \DateTimeInterface $fim): void
     {
         $query->where('inicio', '<', $fim)->where('fim', '>', $inicio);
+    }
+
+    /**
+     * Link seguro do paciente (ver, cancelar, remarcar), se houver token.
+     */
+    public function linkDoPaciente(): ?string
+    {
+        if (! $this->token_gestao_cifrado) {
+            return null;
+        }
+
+        $dominio = $this->tenant?->dominioPrincipal();
+        $caminho = route('consulta.ver', $this->token_gestao_cifrado, absolute: false);
+
+        return $dominio ? 'https://'.$dominio.$caminho : url($caminho);
     }
 }

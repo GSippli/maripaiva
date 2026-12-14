@@ -84,6 +84,58 @@ class AgendarConsulta
     }
 
     /**
+     * Agendamento feito pela equipe (médico ou secretária).
+     *
+     * Sem as regras do paciente (antecedência e limite de dias). Com $encaixe = true,
+     * aceita horário ocupado, bloqueado ou fora do expediente (decisão consciente da equipe).
+     *
+     * @return array{agendamento: Agendamento, token: string}
+     */
+    public function peloPainel(
+        Paciente $paciente,
+        TipoConsulta $tipo,
+        Local $local,
+        CarbonImmutable $inicio,
+        ?string $observacao = null,
+        bool $encaixe = false,
+        bool $registrarConsentimentoWhatsapp = false,
+    ): array {
+        $token = Str::random(48);
+
+        $agendamento = $this->comTrava(function () use ($paciente, $tipo, $local, $inicio, $observacao, $encaixe, $registrarConsentimentoWhatsapp, $token) {
+            $livre = $this->calculadora->estaLivre($tipo, $local, $inicio, regrasPaciente: false);
+
+            if (! $livre && ! $encaixe) {
+                throw new HorarioIndisponivel;
+            }
+
+            $agendamento = $this->criar($paciente, $tipo, $local, $inicio, OrigemAgendamento::Painel, $token, $observacao);
+
+            if ($registrarConsentimentoWhatsapp) {
+                // Consentimento informado verbalmente à equipe (ex.: por telefone).
+                AceitePrivacidade::create([
+                    'paciente_id' => $paciente->id,
+                    'termo_privacidade_id' => TermoPrivacidade::vigente()->id,
+                    'agendamento_id' => $agendamento->id,
+                    'consentiu_whatsapp' => true,
+                    'aceito_em' => now(),
+                    'ip' => Request::ip(),
+                ]);
+            }
+
+            $this->auditoria->registrar(AcaoAuditoria::Criou, $agendamento, $livre ? 'Agendamento pelo painel' : 'Encaixe pelo painel', [
+                'depois' => $this->resumo($agendamento) + ['encaixe' => ! $livre, 'consentimento_whatsapp_informado' => $registrarConsentimentoWhatsapp],
+            ]);
+
+            return $agendamento;
+        });
+
+        AgendamentoCriado::dispatch($agendamento);
+
+        return ['agendamento' => $agendamento, 'token' => $token];
+    }
+
+    /**
      * Executa dentro de uma transação que trava a agenda do cliente: dois agendamentos
      * simultâneos do mesmo cliente são processados um de cada vez.
      */
@@ -112,6 +164,7 @@ class AgendarConsulta
         ]);
 
         $agendamento->token_gestao_hash = $token ? self::hashToken($token) : null;
+        $agendamento->token_gestao_cifrado = $token;
         $agendamento->save();
 
         return $agendamento;

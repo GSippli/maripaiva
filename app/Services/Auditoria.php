@@ -19,7 +19,7 @@ class Auditoria
     /**
      * Campos que nunca devem ir para a auditoria.
      */
-    private const CAMPOS_OCULTOS = ['password', 'remember_token', 'token_gestao_hash'];
+    private const CAMPOS_OCULTOS = ['password', 'remember_token', 'token_gestao_hash', 'token_gestao_cifrado'];
 
     public function registrar(
         AcaoAuditoria $acao,

@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Painel\Acesso\LoginController;
 use App\Http\Controllers\Painel\Acesso\SenhaController;
+use App\Http\Controllers\Painel\Agenda\AgendaController;
+use App\Http\Controllers\Painel\Agenda\AgendamentoController as PainelAgendamentoController;
 use App\Http\Controllers\Painel\Configuracoes\BloqueioController;
 use App\Http\Controllers\Painel\Configuracoes\HorarioController;
 use App\Http\Controllers\Painel\Configuracoes\LocalController;
@@ -70,8 +72,22 @@ Route::prefix('painel')->group(function () {
     Route::middleware(['auth', 'ativo'])->group(function () {
         Route::post('sair', [LoginController::class, 'sair'])->name('logout');
 
-        // A agenda completa chega na etapa 5.
-        Route::view('/', 'painel.inicio')->name('painel.inicio');
+        // Agenda (médico e secretária).
+        Route::middleware('can:usar-agenda')->group(function () {
+            Route::get('/', [AgendaController::class, 'index'])->name('painel.inicio');
+
+            Route::prefix('agendamentos')->name('painel.agendamentos.')->controller(PainelAgendamentoController::class)->group(function () {
+                Route::get('novo', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('pacientes-por-telefone', 'pacientesPorTelefone')->middleware('throttle:60,1')->name('pacientes');
+                Route::get('horarios-livres', 'horariosLivres')->middleware('throttle:120,1')->name('horarios');
+                Route::get('{agendamento}', 'show')->name('show');
+                Route::get('{agendamento}/editar', 'edit')->name('edit');
+                Route::put('{agendamento}', 'update')->name('update');
+                Route::patch('{agendamento}/status', 'status')->name('status');
+                Route::post('{agendamento}/cancelar', 'cancelar')->name('cancelar');
+            });
+        });
 
         // Configurações da agenda: somente médico(a).
         Route::prefix('configuracoes')->name('painel.configuracoes.')->middleware('can:configurar')->group(function () {
