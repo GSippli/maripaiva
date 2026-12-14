@@ -267,6 +267,22 @@ Tudo pelo painel, com perfil **médico(a)**:
 - **Termo de privacidade** (Configurações → Termo de privacidade): cada alteração cria uma nova versão; cada aceite guarda a versão lida, data, hora e IP.
 - **Usuários** (menu Usuários): criar, desativar, mudar perfil e gerar senha provisória (mostrada uma única vez).
 
+### 2.11 Identidade visual e aplicativo (PWA)
+
+- **Configurações → Identidade visual** (perfil médico(a)): nome, especialidade, registro
+  profissional, logo (PNG/JPG/WEBP até 1 MB), 5 cores e 2 fontes. O sistema corrige sozinho o
+  contraste dos textos e avisa o que ajustou.
+- O logo e os ícones ficam em `storage/app/private/marcas/{id-do-cliente}/` e são servidos pelo
+  próprio sistema (não precisa de `php artisan storage:link`). **Inclua essa pasta no backup.**
+- **Aplicativo instalável**: cada cliente tem seu manifesto (`/manifest.webmanifest`) com nome,
+  cores e ícones próprios. No celular, o paciente abre a página e escolhe
+  "Adicionar à tela inicial" (Android: o navegador também oferece "Instalar app").
+  Exige HTTPS (passo 2.7).
+- O service worker (`public/sw.js`) guarda apenas arquivos estáticos e uma página "sem conexão".
+  Páginas com dados (agenda, consultas, painel) nunca ficam guardadas no aparelho.
+- Ícones PNG são gerados com a extensão **GD** do PHP (normalmente ativa na HostGator; confira em
+  "Selecionar versão do PHP → Extensões"). Sem GD, o aplicativo usa um ícone SVG com as iniciais.
+
 ---
 
 ## 3. Deploy

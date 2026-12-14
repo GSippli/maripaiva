@@ -109,7 +109,7 @@
                         $ehHoje = $dia['data']->equalTo($hoje);
                     @endphp
                     <a href="{{ $url(['visao' => 'dia', 'data' => $chave]) }}"
-                       @class(['min-h-20 border-b border-r border-destaque/40 p-1.5 hover:bg-destaque/20 sm:min-h-24 sm:p-2', 'bg-gray-50 text-texto/50' => $foraDoMes, 'bg-amber-50' => ! $foraDoMes && $dia['bloqueios']->isNotEmpty()])
+                       @class(['min-h-20 border-b border-r border-destaque/40 p-1.5 hover:bg-destaque/20 sm:min-h-24 sm:p-2', 'bg-gray-50 text-texto/70' => $foraDoMes, 'bg-amber-50' => ! $foraDoMes && $dia['bloqueios']->isNotEmpty()])
                        aria-label="{{ $dia['data']->format('d/m') }}: {{ $qtd }} {{ $qtd === 1 ? 'consulta' : 'consultas' }}{{ $dia['bloqueios']->isNotEmpty() ? ', com bloqueio' : '' }}">
                         <span @class(['inline-flex h-7 w-7 items-center justify-center rounded-full text-sm font-semibold', 'bg-primaria text-sobre-primaria' => $ehHoje])>{{ $dia['data']->day }}</span>
                         @if ($qtd)

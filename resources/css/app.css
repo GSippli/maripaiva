@@ -48,3 +48,19 @@
 .prose-termo h2 { font-family: var(--fonte-titulo); font-size: 1.35rem; font-weight: 600; }
 .prose-termo h3 { font-weight: 600; margin-top: 1rem; }
 .prose-termo ul { list-style: disc; padding-left: 1.25rem; }
+
+/* Acessibilidade: respeita quem pede menos animação no sistema. */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Foco sempre visível ao navegar pelo teclado. */
+:focus-visible {
+    outline: 3px solid var(--marca-primaria-escura);
+    outline-offset: 2px;
+}

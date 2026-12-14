@@ -3,6 +3,7 @@
 
     @php
         $secoes = [
+            ['rota' => 'painel.configuracoes.marca.edit', 'titulo' => 'Identidade visual', 'texto' => 'Nome, logo, cores e fontes da página e do aplicativo.'],
             ['rota' => 'painel.configuracoes.locais.index', 'titulo' => 'Locais e horários', 'texto' => 'Endereços de atendimento e os dias e horários de cada um.'],
             ['rota' => 'painel.configuracoes.tipos.index', 'titulo' => 'Tipos de consulta', 'texto' => 'Nome, duração e onde cada tipo é atendido.'],
             ['rota' => 'painel.configuracoes.bloqueios.index', 'titulo' => 'Bloqueios', 'texto' => 'Férias, feriados e outros períodos sem atendimento.'],

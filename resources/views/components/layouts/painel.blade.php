@@ -6,6 +6,9 @@
     <x-layouts.cabeca :titulo="$titulo" />
 </head>
 <body class="min-h-screen bg-fundo font-sans text-texto antialiased">
+    <a href="#conteudo" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3">
+        Ir para o conteúdo
+    </a>
     <header class="border-b border-destaque/60 bg-white" x-data="{ aberto: false }">
         <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
             <a href="{{ route('painel.inicio') }}" class="font-titulo text-lg font-semibold text-primaria-escura">
@@ -53,7 +56,7 @@
         </div>
     </header>
 
-    <main class="mx-auto max-w-6xl px-4 py-6">
+    <main id="conteudo" class="mx-auto max-w-6xl px-4 py-6">
         @if (session('status'))
             <div class="mb-5 rounded-lg bg-green-50 p-3 text-green-900" role="status">{{ session('status') }}</div>
         @endif

@@ -38,6 +38,9 @@ return [
         'cancelamento_limite_horas' => 24,  // Cancelar/remarcar pelo link até X horas antes
         'intervalo_horarios_minutos' => 30, // De quanto em quanto tempo os horários são oferecidos
 
+        // Nome curto (até 12 letras) mostrado abaixo do ícone do aplicativo no celular
+        'nome_curto' => null,
+
         // Textos da página pública
         'texto_boas_vindas' => 'Agende sua consulta de forma rápida e simples.',
         'texto_rodape' => null,

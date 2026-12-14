@@ -3,7 +3,6 @@
 namespace App\Tenancy;
 
 use App\Models\Tenant;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Gera o tema visual (variáveis CSS e fontes) a partir da configuração do cliente.
@@ -111,6 +110,7 @@ class Tema
     {
         $logo = $this->marca['logo'] ?? null;
 
-        return $logo ? Storage::disk('public')->url($logo) : null;
+        // Servido por rota (sem storage:link). O "v" muda quando o arquivo muda.
+        return $logo ? route('aplicativo.logo', ['v' => substr(md5($logo), 0, 8)], false) : null;
     }
 }

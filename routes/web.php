@@ -8,12 +8,14 @@ use App\Http\Controllers\Painel\AuditoriaController;
 use App\Http\Controllers\Painel\Configuracoes\BloqueioController;
 use App\Http\Controllers\Painel\Configuracoes\HorarioController;
 use App\Http\Controllers\Painel\Configuracoes\LocalController;
+use App\Http\Controllers\Painel\Configuracoes\MarcaController;
 use App\Http\Controllers\Painel\Configuracoes\PrivacidadeController;
 use App\Http\Controllers\Painel\Configuracoes\RegrasController;
 use App\Http\Controllers\Painel\Configuracoes\TipoConsultaController;
 use App\Http\Controllers\Painel\Pacientes\PacienteController;
 use App\Http\Controllers\Painel\UsuarioController;
 use App\Http\Controllers\Publico\AgendamentoController;
+use App\Http\Controllers\Publico\AplicativoController;
 use App\Http\Controllers\Publico\ConsultaController;
 use Illuminate\Support\Facades\Route;
 
@@ -45,6 +47,15 @@ Route::prefix('agendar')->name('agendar.')->controller(AgendamentoController::cl
 });
 
 // Link seguro do paciente (cancelar / remarcar)
+// Aplicativo instalável (PWA) e arquivos da marca do cliente
+Route::controller(AplicativoController::class)->name('aplicativo.')->group(function () {
+    Route::get('manifest.webmanifest', 'manifesto')->name('manifesto');
+    Route::get('marca/logo', 'logo')->name('logo');
+    Route::get('marca/icone.svg', 'iconeSvg')->name('icone-svg');
+    Route::get('marca/icone-{tamanho}.png', 'icone')->whereIn('tamanho', ['180', '192', '512'])->name('icone');
+    Route::get('offline', 'offline')->name('offline');
+});
+
 Route::prefix('consulta/{token}')->name('consulta.')->controller(ConsultaController::class)
     ->middleware('throttle:consulta-link')->group(function () {
         Route::get('/', 'ver')->name('ver');
@@ -132,6 +143,10 @@ Route::prefix('painel')->group(function () {
             Route::get('bloqueios', [BloqueioController::class, 'index'])->name('bloqueios.index');
             Route::post('bloqueios', [BloqueioController::class, 'store'])->name('bloqueios.store');
             Route::delete('bloqueios/{bloqueio}', [BloqueioController::class, 'destroy'])->name('bloqueios.destroy');
+
+            Route::get('marca', [MarcaController::class, 'edit'])->name('marca.edit');
+            Route::post('marca', [MarcaController::class, 'update'])->name('marca.update');
+            Route::delete('marca/logo', [MarcaController::class, 'removerLogo'])->name('marca.logo.destroy');
 
             Route::get('privacidade', [PrivacidadeController::class, 'edit'])->name('privacidade.edit');
             Route::post('privacidade', [PrivacidadeController::class, 'store'])->name('privacidade.store');
