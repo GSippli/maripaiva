@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
@@ -10,12 +11,14 @@ use Tests\TestCase;
  */
 class BaseDoProjetoTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_pagina_inicial_responde_em_portugues(): void
     {
-        $this->get('/')
+        $this->get($this->urlDe($this->criarTenant(definirComoAtual: false)))
             ->assertOk()
             ->assertSee('<html lang="pt-BR">', false)
-            ->assertSee('em construção');
+            ->assertSee('Agendar consulta');
     }
 
     public function test_idioma_padrao_e_portugues_do_brasil(): void
