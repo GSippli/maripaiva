@@ -6,6 +6,7 @@
     <x-layouts.cabeca :titulo="$titulo" />
 </head>
 <body class="min-h-screen bg-fundo font-sans text-lg text-texto antialiased">
+    <x-aviso-demonstracao />
     <a href="#conteudo" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded focus:bg-white focus:p-3">
         Ir para o conteúdo
     </a>

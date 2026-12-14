@@ -15,5 +15,9 @@ class DatabaseSeeder extends Seeder
         $this->call(MariannaPaivaSeeder::class);
         $this->call(UsuariosDeDesenvolvimentoSeeder::class);
         $this->call(AgendaDeDesenvolvimentoSeeder::class);
+
+        if (app()->environment('demo')) {
+            $this->call(DemonstracaoSeeder::class);
+        }
     }
 }

@@ -292,3 +292,22 @@ _Será documentado na etapa 9 (quando houver acesso à hospedagem definitiva)._
 ## 4. Backup
 
 _Será documentado em `docs/backup.md` na etapa 9._
+
+## 5. Versão de demonstração (Render, gratuita)
+
+Serve só para mostrar o sistema enquanto a hospedagem definitiva não existe. **Não use com dados reais.**
+Arquivos: `Dockerfile`, `docker/iniciar.sh` e `render.yaml` (não são usados na HostGator).
+
+- Ambiente `APP_ENV=demo`: banco SQLite com dados fictícios, recriado a cada início do serviço.
+- WhatsApp e e-mail apenas simulados (registro em log).
+- Uma faixa no topo avisa que é demonstração; a tela de login mostra os usuários de teste.
+
+Para publicar:
+
+1. Crie uma conta gratuita em render.com e conecte o GitHub.
+2. **New → Blueprint**, escolha o repositório `maripaiva` (branch `desenvolvimento`).
+3. Informe `DEMO_SENHA` (a senha dos usuários `medico@exemplo.test` e `secretaria@exemplo.test`).
+4. Aguarde a construção e abra o endereço `https://….onrender.com`.
+
+O plano gratuito "dorme" após uns 15 minutos sem acesso: a primeira visita depois disso leva cerca de 1 minuto.
+Cada novo envio ao branch `desenvolvimento` publica a demonstração de novo (e apaga os dados de teste).

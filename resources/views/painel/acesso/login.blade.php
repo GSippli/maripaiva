@@ -8,4 +8,13 @@
             <a href="{{ route('password.request') }}" class="text-primaria-escura underline">Esqueci minha senha</a>
         </p>
     </form>
+
+    @if (app()->environment('demo'))
+        <div class="mt-8 rounded-lg border border-destaque bg-white p-4 text-base">
+            <p class="font-semibold">Usuários de teste</p>
+            <p class="mt-1">Médica (acesso total): <strong>medico@exemplo.test</strong></p>
+            <p>Secretária (apenas agenda): <strong>secretaria@exemplo.test</strong></p>
+            <p class="mt-1 text-texto/80">A senha foi definida ao publicar a demonstração.</p>
+        </div>
+    @endif
 </x-layouts.acesso>

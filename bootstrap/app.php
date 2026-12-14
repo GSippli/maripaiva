@@ -22,6 +22,12 @@ return Application::configure(basePath: dirname(__DIR__))
             IdentificarTenant::class,
         ]);
 
+        // Atrás de um proxy (ex.: Render da demonstração), confiar nele para reconhecer HTTPS.
+        // Na HostGator não é necessário: deixe TRUSTED_PROXIES vazio.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
+
         $middleware->alias(['ativo' => UsuarioAtivo::class]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));

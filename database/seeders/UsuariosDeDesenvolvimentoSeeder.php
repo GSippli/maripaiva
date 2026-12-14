@@ -13,6 +13,8 @@ use Illuminate\Database\Seeder;
  *
  *   medico@exemplo.test     / senha-local-123 (acesso total)
  *   secretaria@exemplo.test / senha-local-123 (apenas agenda)
+ *
+ * Na demonstração (APP_ENV=demo) a senha vem de DEMO_SENHA.
  */
 class UsuariosDeDesenvolvimentoSeeder extends Seeder
 {
@@ -24,11 +26,13 @@ class UsuariosDeDesenvolvimentoSeeder extends Seeder
 
         $tenant = Tenant::where('slug', 'marianna-paiva')->firstOrFail();
 
-        app(TenantAtual::class)->executarComo($tenant, function () {
+        $senha = config('tenancy.demo.senha') ?: 'senha-local-123';
+
+        app(TenantAtual::class)->executarComo($tenant, function () use ($senha) {
             foreach (['medico' => Perfil::Medico, 'secretaria' => Perfil::Secretaria] as $nome => $perfil) {
                 User::updateOrCreate(['email' => "{$nome}@exemplo.test"], [
                     'name' => $perfil === Perfil::Medico ? 'Médica (exemplo)' : 'Secretária (exemplo)',
-                    'password' => 'senha-local-123',
+                    'password' => $senha,
                     'perfil' => $perfil,
                     'ativo' => true,
                 ]);

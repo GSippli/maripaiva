@@ -71,6 +71,11 @@ return [
     */
     'implantacao_dominio' => env('IMPLANTACAO_DOMINIO'),
 
+    // Versão de demonstração (APP_ENV=demo): senha dos usuários de exemplo.
+    'demo' => [
+        'senha' => env('DEMO_SENHA'),
+    ],
+
     /*
     | Tempo de guarda dos registros de auditoria, em dias (padrão: 2 anos).
     | Registros mais antigos são apagados automaticamente pelo agendador.
