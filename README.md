@@ -1,0 +1,167 @@
+# Agenda Médica — agendamento online de consultas
+
+Sistema web de agendamento de consultas para médicos e clínicas, com a identidade visual de cada cliente.
+Uma única base de código atende vários clientes ("tenants"); cada um tem marca, horários, tipos de
+consulta e textos próprios, com dados isolados.
+
+> Regras do projeto para desenvolvedores (e para o Claude): veja [`CLAUDE.md`](CLAUDE.md).
+
+- **Stack:** Laravel 13 (PHP 8.3), Blade, Tailwind CSS v4, Alpine.js, Vite
+- **Banco:** MySQL (produção) · SQLite (desenvolvimento e testes)
+- **Hospedagem alvo:** HostGator compartilhada (cPanel), sem Node.js e sem processos contínuos
+
+---
+
+## 1. Rodar localmente
+
+### Requisitos
+
+- PHP 8.3 com as extensões `pdo_sqlite`, `pdo_mysql`, `mbstring`, `intl`, `xml`, `curl`, `zip`, `bcmath`
+- Composer 2
+- Node.js 20 ou mais recente (apenas na sua máquina, para compilar CSS/JS)
+
+### Passo a passo
+
+```bash
+git clone https://github.com/GSippli/maripaiva.git
+cd maripaiva
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate --seed
+npm run build
+php artisan serve
+```
+
+Abra http://localhost:8000.
+
+Para desenvolver com recarga automática do CSS/JS, rode `npm run dev` em outro terminal.
+
+### Testes
+
+```bash
+php artisan test
+```
+
+Os testes usam SQLite em memória e não precisam de configuração. Eles também rodam automaticamente
+no GitHub Actions a cada envio (`.github/workflows/testes.yml`).
+
+### Fontes
+
+As fontes ficam hospedadas no próprio sistema (sem Google Fonts), via pacotes `@fontsource-variable`
+compilados pelo Vite. Fontes atuais: **Amarna** (títulos) e **Plus Jakarta Sans** (textos), ambas com
+licença SIL Open Font License. Para adicionar outra fonte, veja as instruções em `config/fontes.php`.
+
+---
+
+## 2. Configurar na HostGator (cPanel)
+
+> O passo a passo completo de deploy automático (GitHub Actions) será adicionado na etapa de deploy,
+> quando a hospedagem definitiva estiver contratada. Esta seção descreve a configuração do servidor.
+
+### 2.1 Versão do PHP
+
+No cPanel, em **MultiPHP Manager** (ou "Selecionar versão do PHP"), escolha **PHP 8.3** para o
+domínio. Confirme que as extensões `pdo_mysql`, `mbstring`, `intl`, `curl`, `zip`, `bcmath` e
+`fileinfo` estão ativas.
+
+### 2.2 Pasta do sistema e pasta `public`
+
+O código **não** deve ficar dentro de `public_html`. Estrutura recomendada:
+
+```
+/home/USUARIO/
+├── apps/maripaiva/          ← código do Laravel (este repositório)
+│   └── public/              ← única pasta acessível pela web
+└── public_html/             ← site principal (não usado pelo sistema)
+```
+
+- **Subdomínio ou domínio adicional:** em cPanel → **Domínios**, ao criar/editar o domínio, defina a
+  "Raiz do documento" como `apps/maripaiva/public`.
+- **Domínio principal** (cuja raiz é fixa em `public_html`): a alternativa é substituir `public_html`
+  por um link simbólico para `apps/maripaiva/public` (via SSH: `mv public_html public_html_antigo && ln -s apps/maripaiva/public public_html`).
+
+### 2.3 Banco de dados MySQL
+
+1. cPanel → **Bancos de dados MySQL**: crie o banco (ex.: `usuario_agenda`).
+2. Crie um usuário com senha forte e adicione-o ao banco com **todos os privilégios**.
+3. Anote banco, usuário e senha para o `.env`.
+
+### 2.4 Arquivo `.env` de produção
+
+Crie `apps/maripaiva/.env` (pelo Gerenciador de Arquivos ou SSH) a partir do `.env.example` e preencha:
+
+```dotenv
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://agenda.seudominio.com.br
+APP_KEY=            # gere com: php artisan key:generate
+
+DB_CONNECTION=mysql
+DB_HOST=localhost
+DB_PORT=3306
+DB_DATABASE=usuario_agenda
+DB_USERNAME=usuario_agenda
+DB_PASSWORD=        # senha criada no passo 2.3
+```
+
+Permissões: `.env` com `600`; pastas `storage/` e `bootstrap/cache/` graváveis (`755`).
+
+### 2.5 E-mail (SMTP) — necessário para "Esqueci minha senha"
+
+A recuperação de senha do painel envia um e-mail. Use uma conta de e-mail do próprio domínio:
+
+1. cPanel → **Contas de e-mail** → crie, por exemplo, `nao-responda@seudominio.com.br` com senha forte.
+2. Em **Conectar dispositivos** (ou "Configurar cliente de e-mail"), veja o servidor de saída
+   (geralmente `mail.seudominio.com.br`) e a porta SSL/TLS (geralmente **465**).
+3. Preencha no `.env`:
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtps
+MAIL_HOST=mail.seudominio.com.br
+MAIL_PORT=465
+MAIL_USERNAME=nao-responda@seudominio.com.br
+MAIL_PASSWORD=      # senha da conta de e-mail
+MAIL_FROM_ADDRESS=nao-responda@seudominio.com.br
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+4. Teste pelo SSH: `php artisan tinker --execute="Mail::raw('Teste', fn(\$m) => \$m->to('seu@email.com')->subject('Teste SMTP'));"`
+
+Dica: para melhorar a entrega (evitar spam), ative **SPF** e **DKIM** em cPanel → **Entregabilidade de e-mail**.
+
+### 2.6 Cron (agendador)
+
+O sistema não tem processos rodando continuamente. Filas (envio de WhatsApp) e tarefas
+(lembretes, limpezas, backup) são executadas pelo agendador do Laravel, acionado pelo cron.
+
+cPanel → **Trabalhos Cron** → adicione:
+
+| Campo | Valor |
+|---|---|
+| Configuração comum | "Uma vez por minuto" (`* * * * *`) |
+| Comando | `cd /home/USUARIO/apps/maripaiva && /usr/local/bin/php artisan schedule:run >> /dev/null 2>&1` |
+
+Se a hospedagem não permitir a cada minuto, use **a cada 5 minutos** (`*/5 * * * *`) ou
+**a cada 15 minutos** (`*/15 * * * *`). O sistema foi feito para funcionar corretamente com
+qualquer uma dessas frequências; apenas as mensagens podem sair alguns minutos mais tarde.
+
+Confira o caminho do PHP 8.3 no servidor (`which php` via SSH). Em algumas contas é
+`/opt/cpanel/ea-php83/root/usr/bin/php`.
+
+### 2.7 HTTPS
+
+cPanel → **SSL/TLS Status** → execute o **AutoSSL** para o domínio. O sistema força HTTPS em produção.
+
+---
+
+## 3. Deploy
+
+_Será documentado na etapa 9 (quando houver acesso à hospedagem definitiva)._
+
+## 4. Backup
+
+_Será documentado em `docs/backup.md` na etapa 9._
