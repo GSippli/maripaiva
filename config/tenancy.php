@@ -36,6 +36,7 @@ return [
         'antecedencia_minima_horas' => 12,  // Não permite marcar com menos de X horas
         'dias_maximos_futuro' => 60,        // Não permite marcar além de X dias
         'cancelamento_limite_horas' => 24,  // Cancelar/remarcar pelo link até X horas antes
+        'intervalo_horarios_minutos' => 30, // De quanto em quanto tempo os horários são oferecidos
 
         // Textos da página pública
         'texto_boas_vindas' => 'Agende sua consulta de forma rápida e simples.',

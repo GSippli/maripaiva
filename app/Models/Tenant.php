@@ -72,6 +72,14 @@ class Tenant extends Model
     }
 
     /**
+     * Fuso horário de exibição (as datas ficam em UTC no banco).
+     */
+    public function fuso(): string
+    {
+        return $this->fuso_horario ?: 'America/Sao_Paulo';
+    }
+
+    /**
      * Domínio usado para gerar links externos (WhatsApp, e-mail).
      */
     public function dominioPrincipal(): ?string

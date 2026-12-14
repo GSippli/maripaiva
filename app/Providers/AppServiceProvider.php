@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\User;
 use App\Tenancy\TenantAtual;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -28,6 +29,9 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->isProduction()) {
             URL::forceScheme('https');
         }
+
+        // Endereços em português: /novo e /editar.
+        Route::resourceVerbs(['create' => 'novo', 'edit' => 'editar']);
 
         // Permissões por perfil.
         // Secretária: apenas a agenda. Médico(a): acesso total.

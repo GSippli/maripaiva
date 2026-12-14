@@ -22,7 +22,8 @@
                 <ul class="flex flex-col gap-1 md:flex-row md:items-center md:gap-2">
                     @php
                         $itens = [
-                            ['rota' => 'painel.inicio', 'rotulo' => 'Agenda', 'pode' => 'usar-agenda'],
+                            ['rota' => 'painel.inicio', 'ativo' => 'painel.inicio', 'rotulo' => 'Agenda', 'pode' => 'usar-agenda'],
+                            ['rota' => 'painel.configuracoes.index', 'ativo' => 'painel.configuracoes.*', 'rotulo' => 'Configurações', 'pode' => 'configurar'],
                         ];
                     @endphp
                     @foreach ($itens as $item)
@@ -30,7 +31,7 @@
                             <li>
                                 <a href="{{ route($item['rota']) }}"
                                    @class(['block rounded-lg px-3 py-2 font-medium hover:bg-destaque/30',
-                                           'bg-destaque/40 text-primaria-escura' => request()->routeIs($item['rota'])])>
+                                           'bg-destaque/40 text-primaria-escura' => request()->routeIs($item['ativo'])])>
                                     {{ $item['rotulo'] }}
                                 </a>
                             </li>

@@ -2,7 +2,10 @@
 
 namespace Database\Seeders\Clientes;
 
+use App\Models\Local;
 use App\Models\Tenant;
+use App\Models\TipoConsulta;
+use App\Tenancy\TenantAtual;
 use Illuminate\Database\Seeder;
 
 /**
@@ -52,5 +55,17 @@ class MariannaPaivaSeeder extends Seeder
         foreach (array_values($dominios) as $i => $dominio) {
             $tenant->dominios()->updateOrCreate(['dominio' => $dominio], ['principal' => $i === 0]);
         }
+
+        // Ponto de partida da agenda. Endereços e horários ainda não definidos:
+        // a médica completa pelo painel (Configurações). Só cria se ainda não existir.
+        app(TenantAtual::class)->executarComo($tenant, function () {
+            foreach (['Niterói' => 1, 'Rio de Janeiro' => 2] as $cidade => $ordem) {
+                Local::firstOrCreate(['nome' => 'Consultório '.$cidade], ['cidade' => $cidade, 'ordem' => $ordem, 'ativo' => true]);
+            }
+
+            foreach ([['Primeira consulta', 60, 1], ['Retorno', 30, 2]] as [$nome, $duracao, $ordem]) {
+                TipoConsulta::firstOrCreate(['nome' => $nome], ['duracao_minutos' => $duracao, 'ordem' => $ordem, 'ativo' => true, 'agendamento_online' => true]);
+            }
+        });
     }
 }
