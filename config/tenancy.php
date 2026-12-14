@@ -46,6 +46,21 @@ return [
         'telefone_contato' => null,
         'whatsapp_contato' => null,
         'email_contato' => null,
+
+        // WhatsApp (API oficial). Mensagens só para pacientes que consentiram.
+        // Os modelos (templates) precisam estar aprovados na Meta com 6 variáveis, nesta ordem:
+        // {{1}} primeiro nome, {{2}} médico(a), {{3}} data, {{4}} hora, {{5}} local, {{6}} link.
+        'whatsapp' => [
+            'ativo' => true,
+            'phone_number_id' => null,            // vazio = usa WHATSAPP_META_PHONE_NUMBER_ID do .env
+            'idioma' => 'pt_BR',
+            'modelo_confirmacao' => 'confirmacao_consulta',
+            'modelo_lembrete' => 'lembrete_consulta',
+            'lembrete_a_partir_das' => '10:00',   // na véspera, a partir deste horário (fuso do cliente)
+            // Texto equivalente ao modelo aprovado (usado no envio simulado e no painel).
+            'texto_confirmacao' => 'Olá, {nome}! Sua consulta com {medico} está marcada para {data}, às {hora}, em {local}. Para ver, cancelar ou remarcar: {link}',
+            'texto_lembrete' => 'Olá, {nome}! Lembrete: sua consulta com {medico} é amanhã, {data}, às {hora}, em {local}. Para cancelar ou remarcar: {link}',
+        ],
     ],
 
     /*

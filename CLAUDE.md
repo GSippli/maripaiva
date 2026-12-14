@@ -73,6 +73,9 @@ ficam no banco (tabela `tenants` e tabelas relacionadas) ou em `config/` com val
 - Apenas a API oficial (Meta WhatsApp Cloud API). **Proibido** usar bibliotecas não oficiais.
 - Serviço com interface única e drivers: `log` (simulado, padrão) e `meta`.
 - Envio sempre pela fila. Só enviar para quem consentiu.
+- Cada mensagem é registrada em `notificacoes`, única por (agendamento, tipo, horário da consulta):
+  rodar a tarefa de novo nunca duplica. No envio tudo é conferido outra vez (cancelada, remarcada, consentimento).
+- Jobs rodam sem requisição (sem domínio): sempre recebem o `tenant_id` e usam `TenantAtual::executarComo()`.
 
 ## Fora do escopo (não implementar sem pedido explícito)
 

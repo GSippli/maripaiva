@@ -158,6 +158,14 @@ Se a hospedagem não permitir a cada minuto, use **a cada 5 minutos** (`*/5 * * 
 **a cada 15 minutos** (`*/15 * * * *`). O sistema foi feito para funcionar corretamente com
 qualquer uma dessas frequências; apenas as mensagens podem sair alguns minutos mais tarde.
 
+O que o agendador faz a cada execução:
+
+| Tarefa | Frequência real | Observação |
+|---|---|---|
+| `queue:work --stop-when-empty` | toda execução do cron | Envia as mensagens da fila e termina (máx. 50 s). |
+| `whatsapp:lembretes` | a cada ~10 min | Lembretes da véspera; não duplica se rodar várias vezes. |
+| `auditoria:limpar` | 1 vez por dia | Apaga registros de auditoria mais antigos que `AUDITORIA_RETENCAO_DIAS`. |
+
 Confira o caminho do PHP 8.3 no servidor (`which php` via SSH). Em algumas contas é
 `/opt/cpanel/ea-php83/root/usr/bin/php`.
 
@@ -189,6 +197,60 @@ php artisan db:seed --class="Database\Seeders\Clientes\MariannaPaivaSeeder" --fo
 ```
 
 Cada novo domínio também precisa existir no cPanel apontando para a pasta `public/` (passo 2.2).
+
+### 2.9 WhatsApp (API oficial da Meta)
+
+Enquanto `WHATSAPP_DRIVER=log`, nada é enviado de verdade: cada mensagem é registrada em
+`storage/logs/whatsapp-AAAA-MM-DD.log` (telefone e link mascarados) e aparece no painel como
+"Simulada". Mensagens só são geradas para pacientes que **autorizaram** receber WhatsApp.
+
+Quando mandamos mensagem:
+
+- **Confirmação**: logo após agendar (online ou pelo painel) e após remarcar.
+- **Lembrete**: na véspera, a partir das 10:00 (configurável por cliente). Quem agendou no
+  mesmo dia para o dia seguinte não recebe lembrete repetido.
+
+Para ativar o envio real:
+
+1. Em [developers.facebook.com](https://developers.facebook.com), crie um app do tipo
+   **Business** e adicione o produto **WhatsApp**. Vincule a conta do WhatsApp Business
+   e cadastre o número da clínica (ele não pode estar em uso no aplicativo do WhatsApp).
+2. Anote o **Phone number ID** do número (WhatsApp → Configuração da API).
+3. Gere um **token permanente**: Configurações do negócio → Usuários do sistema → crie um
+   usuário de sistema (Admin), atribua o app e gere um token com as permissões
+   `whatsapp_business_messaging` e `whatsapp_business_management`.
+4. Em **Modelos de mensagem** (WhatsApp Manager), crie dois modelos na categoria
+   **Utilidade**, idioma **Português (BR)**, com 6 variáveis nesta ordem:
+   `{{1}}` primeiro nome, `{{2}}` médico(a), `{{3}}` data, `{{4}}` hora, `{{5}}` local, `{{6}}` link.
+
+   `confirmacao_consulta`:
+   > Olá, {{1}}! Sua consulta com {{2}} está marcada para {{3}}, às {{4}}, em {{5}}. Para ver, cancelar ou remarcar: {{6}}
+
+   `lembrete_consulta`:
+   > Olá, {{1}}! Lembrete: sua consulta com {{2}} é amanhã, {{3}}, às {{4}}, em {{5}}. Para cancelar ou remarcar: {{6}}
+
+5. Depois que os modelos forem **aprovados**, no `.env` do servidor:
+
+   ```dotenv
+   WHATSAPP_DRIVER=meta
+   WHATSAPP_META_TOKEN=token-permanente-aqui
+   WHATSAPP_META_PHONE_NUMBER_ID=id-do-numero
+   ```
+
+   e rode `php artisan config:cache`.
+
+**Vários clientes:** o token do `.env` pode atender vários números da mesma conta do
+WhatsApp Business. O número, o idioma, os nomes dos modelos, o horário do lembrete e os
+textos ficam na configuração de cada cliente (`tenants.configuracoes.whatsapp`; padrões
+em `config/tenancy.php`). Exemplo para usar outro número em um cliente:
+
+```bash
+php artisan tinker --execute='$t = App\Models\Tenant::where("slug", "dra-fulana-de-tal")->first(); $c = $t->configuracoes; $c["whatsapp"]["phone_number_id"] = "123456789"; $t->update(["configuracoes" => $c]);'
+```
+
+Se um envio falhar por instabilidade (limite da Meta ou erro 5xx), a fila tenta de novo
+até 3 vezes. Erros definitivos (modelo inexistente, número inválido) aparecem no painel,
+na página do agendamento, em "Mensagens de WhatsApp".
 
 ---
 

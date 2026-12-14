@@ -98,6 +98,21 @@
                 @endforelse
             </section>
 
+            <section class="rounded-2xl border border-destaque/60 bg-white p-5">
+                <h2 class="mb-3 font-titulo text-lg font-semibold">Mensagens de WhatsApp</h2>
+                @forelse ($notificacoes as $n)
+                    <div class="mb-2 text-sm">
+                        <p><span class="font-medium">{{ $n->tipo->rotulo() }}</span> — {{ $n->status->rotulo() }}</p>
+                        <p class="text-texto/75">
+                            {{ \App\Support\DataLocal::local($n->enviado_em ?? $n->created_at)->format('d/m/Y H:i') }}
+                            @if ($n->erro) · {{ $n->erro }} @endif
+                        </p>
+                    </div>
+                @empty
+                    <p class="text-sm text-texto/75">{{ $consentiuWhatsapp ? 'Nenhuma mensagem ainda.' : 'O paciente não autorizou mensagens pelo WhatsApp.' }}</p>
+                @endforelse
+            </section>
+
             @if ($historico !== null)
                 <section class="rounded-2xl border border-destaque/60 bg-white p-5">
                     <h2 class="mb-3 font-titulo text-lg font-semibold">Histórico</h2>

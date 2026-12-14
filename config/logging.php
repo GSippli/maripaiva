@@ -65,6 +65,15 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Envio simulado de WhatsApp (driver "log"). Telefone sempre mascarado.
+        'whatsapp' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/whatsapp.log'),
+            'level' => 'info',
+            'max_files' => 30,
+            'replace_placeholders' => true,
+        ],
+
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),

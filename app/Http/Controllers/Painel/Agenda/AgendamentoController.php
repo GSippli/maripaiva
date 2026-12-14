@@ -117,6 +117,7 @@ class AgendamentoController extends Controller
             'outros' => Agendamento::with('tipoConsulta')->where('paciente_id', $agendamento->paciente_id)
                 ->whereKeyNot($agendamento->id)->latest('inicio')->limit(10)->get(),
             'consentiuWhatsapp' => $agendamento->paciente->consentiuWhatsapp(),
+            'notificacoes' => $agendamento->notificacoes()->latest('id')->get(),
         ]);
     }
 

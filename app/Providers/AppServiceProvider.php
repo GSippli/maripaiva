@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Services\WhatsApp\CanalWhatsApp;
+use App\Services\WhatsApp\LogWhatsApp;
+use App\Services\WhatsApp\MetaCloudWhatsApp;
 use App\Tenancy\TenantAtual;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -19,6 +22,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // WhatsApp: driver escolhido no .env (log = simulado, meta = API oficial).
+        $this->app->bind(CanalWhatsApp::class, fn () => match (config('whatsapp.driver')) {
+            'meta' => new MetaCloudWhatsApp(config('whatsapp.meta')),
+            default => new LogWhatsApp,
+        });
+
         // Cliente atual: zerado a cada requisição e a cada job da fila.
         $this->app->scoped(TenantAtual::class);
     }
