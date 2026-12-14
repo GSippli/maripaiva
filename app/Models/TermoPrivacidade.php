@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Tenancy\BelongsToTenant;
 use App\Tenancy\TenantAtual;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 /**
@@ -27,6 +28,11 @@ class TermoPrivacidade extends Model
     /**
      * Termo vigente do cliente atual. Na primeira vez, cria a versão 1 a partir do modelo padrão.
      */
+    public function aceites(): HasMany
+    {
+        return $this->hasMany(AceitePrivacidade::class);
+    }
+
     public static function vigente(): self
     {
         return static::orderByDesc('versao')->first() ?? static::create([

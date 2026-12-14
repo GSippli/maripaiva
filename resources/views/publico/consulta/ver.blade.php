@@ -41,5 +41,14 @@
             @endif
             <a href="{{ route('consulta.calendario', $token) }}" class="inline-flex min-h-14 w-full items-center justify-center rounded-2xl border-2 border-destaque bg-white px-6 text-lg font-semibold">Adicionar ao calendário</a>
         </div>
+
+        @if ($recebeWhatsapp)
+            <form method="POST" action="{{ route('consulta.whatsapp.parar', $token) }}" class="mt-8 border-t border-destaque pt-5"
+                  onsubmit="return confirm('Parar de receber confirmações e lembretes pelo WhatsApp?')">
+                @csrf
+                <p class="mb-2 text-texto/80">Você recebe confirmação e lembrete pelo WhatsApp.</p>
+                <button class="min-h-12 text-lg font-semibold text-primaria-escura underline">Não quero mais receber mensagens</button>
+            </form>
+        @endif
     @endif
 </x-layouts.publico>

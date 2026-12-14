@@ -4,11 +4,15 @@ use App\Http\Controllers\Painel\Acesso\LoginController;
 use App\Http\Controllers\Painel\Acesso\SenhaController;
 use App\Http\Controllers\Painel\Agenda\AgendaController;
 use App\Http\Controllers\Painel\Agenda\AgendamentoController as PainelAgendamentoController;
+use App\Http\Controllers\Painel\AuditoriaController;
 use App\Http\Controllers\Painel\Configuracoes\BloqueioController;
 use App\Http\Controllers\Painel\Configuracoes\HorarioController;
 use App\Http\Controllers\Painel\Configuracoes\LocalController;
+use App\Http\Controllers\Painel\Configuracoes\PrivacidadeController;
 use App\Http\Controllers\Painel\Configuracoes\RegrasController;
 use App\Http\Controllers\Painel\Configuracoes\TipoConsultaController;
+use App\Http\Controllers\Painel\Pacientes\PacienteController;
+use App\Http\Controllers\Painel\UsuarioController;
 use App\Http\Controllers\Publico\AgendamentoController;
 use App\Http\Controllers\Publico\ConsultaController;
 use Illuminate\Support\Facades\Route;
@@ -49,6 +53,7 @@ Route::prefix('consulta/{token}')->name('consulta.')->controller(ConsultaControl
         Route::get('remarcar', 'remarcar')->name('remarcar');
         Route::post('remarcar', 'salvarRemarcacao')->name('remarcar.salvar');
         Route::get('calendario.ics', 'calendario')->name('calendario');
+        Route::post('whatsapp/parar', 'pararWhatsapp')->name('whatsapp.parar');
     });
 
 // ---------------------------------------------------------------------
@@ -89,6 +94,29 @@ Route::prefix('painel')->group(function () {
             });
         });
 
+        // Pacientes e LGPD: somente médico(a).
+        Route::prefix('pacientes')->name('painel.pacientes.')->middleware('can:gerenciar-pacientes')
+            ->controller(PacienteController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('{paciente}', 'show')->name('show');
+                Route::put('{paciente}', 'update')->name('update');
+                Route::get('{paciente}/exportar', 'exportar')->name('exportar');
+                Route::post('{paciente}/revogar-whatsapp', 'revogarWhatsapp')->name('revogar-whatsapp');
+                Route::delete('{paciente}', 'anonimizar')->name('anonimizar');
+            });
+
+        Route::get('auditoria', [AuditoriaController::class, 'index'])->middleware('can:ver-auditoria')->name('painel.auditoria.index');
+
+        Route::prefix('usuarios')->name('painel.usuarios.')->middleware('can:gerenciar-usuarios')
+            ->controller(UsuarioController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('novo', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('{usuario}/editar', 'edit')->name('edit');
+                Route::put('{usuario}', 'update')->name('update');
+                Route::post('{usuario}/nova-senha', 'novaSenha')->name('nova-senha');
+            });
+
         // Configurações da agenda: somente médico(a).
         Route::prefix('configuracoes')->name('painel.configuracoes.')->middleware('can:configurar')->group(function () {
             Route::view('/', 'painel.configuracoes.index')->name('index');
@@ -104,6 +132,9 @@ Route::prefix('painel')->group(function () {
             Route::get('bloqueios', [BloqueioController::class, 'index'])->name('bloqueios.index');
             Route::post('bloqueios', [BloqueioController::class, 'store'])->name('bloqueios.store');
             Route::delete('bloqueios/{bloqueio}', [BloqueioController::class, 'destroy'])->name('bloqueios.destroy');
+
+            Route::get('privacidade', [PrivacidadeController::class, 'edit'])->name('privacidade.edit');
+            Route::post('privacidade', [PrivacidadeController::class, 'store'])->name('privacidade.store');
 
             Route::get('regras', [RegrasController::class, 'edit'])->name('regras.edit');
             Route::put('regras', [RegrasController::class, 'update'])->name('regras.update');

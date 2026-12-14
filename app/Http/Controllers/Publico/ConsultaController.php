@@ -9,6 +9,7 @@ use App\Services\Agenda\AgendarConsulta;
 use App\Services\Agenda\CalculadoraHorarios;
 use App\Services\Agenda\Exceptions\HorarioIndisponivel;
 use App\Services\Agenda\GerenciarAgendamento;
+use App\Services\Lgpd\DadosDoPaciente;
 use App\Support\DataLocal;
 use App\Support\Telefone;
 use Carbon\CarbonImmutable;
@@ -36,7 +37,19 @@ class ConsultaController extends Controller
             'token' => $token,
             'podeAlterar' => $this->gerenciar->pacientePodeAlterar($agendamento),
             'telefone' => Telefone::mascarar($agendamento->paciente->telefone),
+            'recebeWhatsapp' => $agendamento->paciente->consentiuWhatsapp(),
         ]);
+    }
+
+    /**
+     * O paciente pode parar de receber WhatsApp a qualquer momento (LGPD: revogação do consentimento).
+     */
+    public function pararWhatsapp(string $token, DadosDoPaciente $lgpd): RedirectResponse
+    {
+        $agendamento = $this->buscar($token);
+        $lgpd->revogarWhatsapp($agendamento->paciente, 'paciente');
+
+        return redirect()->route('consulta.ver', $token)->with('status', 'Pronto: você não receberá mais mensagens pelo WhatsApp.');
     }
 
     public function confirmarCancelamento(string $token): View|RedirectResponse

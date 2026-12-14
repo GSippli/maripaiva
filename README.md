@@ -252,6 +252,21 @@ Se um envio falhar por instabilidade (limite da Meta ou erro 5xx), a fila tenta 
 até 3 vezes. Erros definitivos (modelo inexistente, número inválido) aparecem no painel,
 na página do agendamento, em "Mensagens de WhatsApp".
 
+### 2.10 LGPD no dia a dia
+
+Tudo pelo painel, com perfil **médico(a)**:
+
+| Pedido do paciente | Onde |
+|---|---|
+| "Quais dados vocês têm sobre mim?" | Pacientes → paciente → **Baixar dados (JSON)** |
+| "Corrijam meu nome/telefone" | Pacientes → paciente → **Cadastro** |
+| "Não quero mais WhatsApp" | Pacientes → paciente → **Parar de enviar WhatsApp** (o próprio paciente também pode, pelo link da consulta) |
+| "Apaguem meus dados" | Pacientes → paciente → **Excluir dados** (anonimiza: apaga nome, telefone, observações e links; cancela consultas futuras; o histórico da agenda fica sem identificação) |
+
+- **Auditoria** (menu Auditoria): quem viu, criou, alterou, cancelou, exportou ou excluiu. Apagada automaticamente após `AUDITORIA_RETENCAO_DIAS`.
+- **Termo de privacidade** (Configurações → Termo de privacidade): cada alteração cria uma nova versão; cada aceite guarda a versão lida, data, hora e IP.
+- **Usuários** (menu Usuários): criar, desativar, mudar perfil e gerar senha provisória (mostrada uma única vez).
+
 ---
 
 ## 3. Deploy

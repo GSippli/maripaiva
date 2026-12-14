@@ -23,7 +23,10 @@
                     @php
                         $itens = [
                             ['rota' => 'painel.inicio', 'ativo' => ['painel.inicio', 'painel.agendamentos.*'], 'rotulo' => 'Agenda', 'pode' => 'usar-agenda'],
+                            ['rota' => 'painel.pacientes.index', 'ativo' => 'painel.pacientes.*', 'rotulo' => 'Pacientes', 'pode' => 'gerenciar-pacientes'],
                             ['rota' => 'painel.configuracoes.index', 'ativo' => 'painel.configuracoes.*', 'rotulo' => 'Configurações', 'pode' => 'configurar'],
+                            ['rota' => 'painel.usuarios.index', 'ativo' => 'painel.usuarios.*', 'rotulo' => 'Usuários', 'pode' => 'gerenciar-usuarios'],
+                            ['rota' => 'painel.auditoria.index', 'ativo' => 'painel.auditoria.*', 'rotulo' => 'Auditoria', 'pode' => 'ver-auditoria'],
                         ];
                     @endphp
                     @foreach ($itens as $item)

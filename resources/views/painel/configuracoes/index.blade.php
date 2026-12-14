@@ -7,6 +7,7 @@
             ['rota' => 'painel.configuracoes.tipos.index', 'titulo' => 'Tipos de consulta', 'texto' => 'Nome, duração e onde cada tipo é atendido.'],
             ['rota' => 'painel.configuracoes.bloqueios.index', 'titulo' => 'Bloqueios', 'texto' => 'Férias, feriados e outros períodos sem atendimento.'],
             ['rota' => 'painel.configuracoes.regras.edit', 'titulo' => 'Regras e textos', 'texto' => 'Antecedência, prazo de cancelamento, textos e contatos.'],
+            ['rota' => 'painel.configuracoes.privacidade.edit', 'titulo' => 'Termo de privacidade', 'texto' => 'Texto que o paciente aceita ao agendar (LGPD). Cada alteração vira uma nova versão.'],
         ];
     @endphp
 
