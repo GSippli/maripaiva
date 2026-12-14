@@ -29,10 +29,11 @@
         {{ $slot }}
     </main>
 
-    <footer class="mx-auto max-w-2xl px-5 pb-10 text-base text-texto/80">
+    <footer class="mx-auto max-w-2xl space-y-1 px-5 pb-10 text-base text-texto/80">
         @if ($tenant->configuracao('texto_rodape'))
             <p>{{ $tenant->configuracao('texto_rodape') }}</p>
         @endif
+        <p><a href="{{ route('privacidade') }}" class="underline">Termo de privacidade</a></p>
         @if ($tenant->registro_profissional)
             <p>{{ $tenant->nome }} · {{ $tenant->registro_profissional }}</p>
         @endif

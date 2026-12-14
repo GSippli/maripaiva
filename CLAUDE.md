@@ -57,6 +57,8 @@ ficam no banco (tabela `tenants` e tabelas relacionadas) ou em `config/` com val
 
 - Coletar o mínimo: do paciente, apenas nome e telefone (WhatsApp).
 - Um telefone pode ter vários pacientes (ex.: mãe que agenda para o filho).
+- Telas públicas nunca mostram dados completos: nome parcial ("Maria S.", `Paciente::nomeParcial()`)
+  e telefone mascarado (`Telefone::mascarar()`). Links de gestão usam token de 48 caracteres; no banco só o hash.
 - Registrar aceite do termo de privacidade (versão, data/hora, IP), incluindo consentimento
   explícito para receber confirmação e lembrete pelo WhatsApp.
 - Auditoria: registrar quem visualizou/criou/alterou/cancelou/exportou/excluiu agendamentos e pacientes.

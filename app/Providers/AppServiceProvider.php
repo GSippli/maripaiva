@@ -4,7 +4,10 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Tenancy\TenantAtual;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -29,6 +32,14 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->isProduction()) {
             URL::forceScheme('https');
         }
+
+        // Limites de uso das páginas públicas (proteção contra robôs e varredura de telefones).
+        RateLimiter::for('agendamento-telefone', fn (Request $r) => Limit::perMinute(10)->by($r->ip()));
+        RateLimiter::for('agendamento-confirmar', fn (Request $r) => [
+            Limit::perMinute(5)->by($r->ip()),
+            Limit::perDay(30)->by($r->ip()),
+        ]);
+        RateLimiter::for('consulta-link', fn (Request $r) => Limit::perMinute(30)->by($r->ip()));
 
         // Endereços em português: /novo e /editar.
         Route::resourceVerbs(['create' => 'novo', 'edit' => 'editar']);

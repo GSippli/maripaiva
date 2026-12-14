@@ -30,4 +30,30 @@ class Paciente extends Model
     {
         return $this->hasMany(Agendamento::class);
     }
+
+    public function aceites(): HasMany
+    {
+        return $this->hasMany(AceitePrivacidade::class);
+    }
+
+    /**
+     * O paciente autorizou mensagens pelo WhatsApp? Vale o aceite mais recente.
+     */
+    public function consentiuWhatsapp(): bool
+    {
+        return (bool) $this->aceites()->latest('aceito_em')->latest('id')->value('consentiu_whatsapp');
+    }
+
+    /**
+     * Nome parcial, para mostrar em telas públicas sem expor o nome completo.
+     * Ex.: "Maria da Silva Santos" => "Maria S."
+     */
+    public function nomeParcial(): string
+    {
+        $partes = preg_split('/\s+/', trim($this->nome));
+        $primeiro = $partes[0] ?? '';
+        $ultimo = count($partes) > 1 ? end($partes) : null;
+
+        return $ultimo ? $primeiro.' '.mb_strtoupper(mb_substr($ultimo, 0, 1)).'.' : $primeiro;
+    }
 }

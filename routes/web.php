@@ -7,6 +7,8 @@ use App\Http\Controllers\Painel\Configuracoes\HorarioController;
 use App\Http\Controllers\Painel\Configuracoes\LocalController;
 use App\Http\Controllers\Painel\Configuracoes\RegrasController;
 use App\Http\Controllers\Painel\Configuracoes\TipoConsultaController;
+use App\Http\Controllers\Publico\AgendamentoController;
+use App\Http\Controllers\Publico\ConsultaController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -18,6 +20,34 @@ use Illuminate\Support\Facades\Route;
 // Área pública (pacientes)
 // ---------------------------------------------------------------------
 Route::view('/', 'publico.inicio')->name('inicio');
+Route::get('privacidade', [AgendamentoController::class, 'privacidade'])->name('privacidade');
+
+// Agendamento (um passo por tela)
+Route::prefix('agendar')->name('agendar.')->controller(AgendamentoController::class)->group(function () {
+    Route::get('/', 'inicio')->name('inicio');
+    Route::get('local', 'local')->name('local');
+    Route::get('tipo', 'tipo')->name('tipo');
+    Route::get('data', 'data')->name('data');
+    Route::get('horario', 'horario')->name('horario');
+    Route::get('telefone', 'telefone')->name('telefone');
+    Route::post('telefone', 'salvarTelefone')->middleware('throttle:agendamento-telefone')->name('telefone.salvar');
+    Route::get('paciente', 'paciente')->name('paciente');
+    Route::post('paciente', 'salvarPaciente')->name('paciente.salvar');
+    Route::get('revisar', 'revisar')->name('revisar');
+    Route::post('confirmar', 'confirmar')->middleware('throttle:agendamento-confirmar')->name('confirmar');
+    Route::get('concluido', 'concluido')->name('concluido');
+});
+
+// Link seguro do paciente (cancelar / remarcar)
+Route::prefix('consulta/{token}')->name('consulta.')->controller(ConsultaController::class)
+    ->middleware('throttle:consulta-link')->group(function () {
+        Route::get('/', 'ver')->name('ver');
+        Route::get('cancelar', 'confirmarCancelamento')->name('cancelar');
+        Route::post('cancelar', 'cancelar')->name('cancelar.salvar');
+        Route::get('remarcar', 'remarcar')->name('remarcar');
+        Route::post('remarcar', 'salvarRemarcacao')->name('remarcar.salvar');
+        Route::get('calendario.ics', 'calendario')->name('calendario');
+    });
 
 // ---------------------------------------------------------------------
 // Painel (médico e secretária)

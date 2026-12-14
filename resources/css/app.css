@@ -43,3 +43,8 @@
 [x-cloak] {
     display: none !important;
 }
+
+/* Texto do termo de privacidade (gerado a partir de Markdown). */
+.prose-termo h2 { font-family: var(--fonte-titulo); font-size: 1.35rem; font-weight: 600; }
+.prose-termo h3 { font-weight: 600; margin-top: 1rem; }
+.prose-termo ul { list-style: disc; padding-left: 1.25rem; }
