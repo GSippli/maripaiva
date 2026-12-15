@@ -77,6 +77,18 @@ ficam no banco (tabela `tenants` e tabelas relacionadas) ou em `config/` com val
   rodar a tarefa de novo nunca duplica. No envio tudo é conferido outra vez (cancelada, remarcada, consentimento).
 - Jobs rodam sem requisição (sem domínio): sempre recebem o `tenant_id` e usam `TenantAtual::executarComo()`.
 
+## Agenda pessoal (plantões e compromissos)
+
+- Tabelas `compromisso_series` (regra de repetição) e `compromissos` (cada ocorrência). Nada de paciente aqui.
+- Repetições viram ocorrências reais até `agenda_pessoal.meses_gerados` meses; a tarefa diária
+  `agenda:estender-repeticoes` completa o horizonte (idempotente: única por série e dia).
+- Ocorrência alterada à mão fica `editado = true`; removida de série fica com `cancelado_em` (não volta).
+  Alterar a série só refaz as futuras não mexidas e não repassadas.
+- Compromisso que `bloqueia_agenda`, não repassado e não cancelado ocupa o horário em **todos** os locais
+  (`Compromisso::bloqueando()`, usado pela `CalculadoraHorarios`).
+- Só a própria médica vê e altera os seus (gate `agenda-pessoal` + `user_id`). A secretária vê só "Médica indisponível".
+- Calendário do celular (.ics): token de 48 caracteres (hash + cifrado em `users`). Consultas vão **sem nome e telefone**.
+
 ## Fora do escopo (não implementar sem pedido explícito)
 
 - Prontuário eletrônico, receitas, qualquer dado clínico

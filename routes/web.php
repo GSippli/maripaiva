@@ -4,6 +4,8 @@ use App\Http\Controllers\Painel\Acesso\LoginController;
 use App\Http\Controllers\Painel\Acesso\SenhaController;
 use App\Http\Controllers\Painel\Agenda\AgendaController;
 use App\Http\Controllers\Painel\Agenda\AgendamentoController as PainelAgendamentoController;
+use App\Http\Controllers\Painel\AgendaPessoal\CalendarioController;
+use App\Http\Controllers\Painel\AgendaPessoal\CompromissoController;
 use App\Http\Controllers\Painel\AuditoriaController;
 use App\Http\Controllers\Painel\Configuracoes\BloqueioController;
 use App\Http\Controllers\Painel\Configuracoes\HorarioController;
@@ -56,6 +58,9 @@ Route::controller(AplicativoController::class)->name('aplicativo.')->group(funct
     Route::get('offline', 'offline')->name('offline');
 });
 
+// Calendário privado da médica para assinar no celular (sem login, protegido pelo token).
+Route::get('calendario/{token}.ics', [CalendarioController::class, 'feed'])->middleware('throttle:30,1')->name('calendario.feed');
+
 Route::prefix('consulta/{token}')->name('consulta.')->controller(ConsultaController::class)
     ->middleware('throttle:consulta-link')->group(function () {
         Route::get('/', 'ver')->name('ver');
@@ -102,6 +107,29 @@ Route::prefix('painel')->group(function () {
                 Route::put('{agendamento}', 'update')->name('update');
                 Route::patch('{agendamento}/status', 'status')->name('status');
                 Route::post('{agendamento}/cancelar', 'cancelar')->name('cancelar');
+            });
+        });
+
+        // Agenda pessoal (plantões e compromissos): somente a própria médica.
+        Route::prefix('agenda-pessoal')->name('painel.agenda-pessoal.')->middleware('can:agenda-pessoal')->group(function () {
+            Route::controller(CalendarioController::class)->group(function () {
+                Route::get('celular', 'mostrar')->name('calendario');
+                Route::post('celular', 'gerar')->name('calendario.gerar');
+                Route::delete('celular', 'desligar')->name('calendario.desligar');
+            });
+            Route::controller(CompromissoController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('novo', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('repeticoes/{serie}/editar', 'editarSerie')->name('serie.edit');
+                Route::put('repeticoes/{serie}', 'atualizarSerie')->name('serie.update');
+                Route::post('repeticoes/{serie}/encerrar', 'encerrarSerie')->name('serie.encerrar');
+                Route::get('{compromisso}', 'show')->name('show');
+                Route::get('{compromisso}/editar', 'edit')->name('edit');
+                Route::put('{compromisso}', 'update')->name('update');
+                Route::delete('{compromisso}', 'destroy')->name('destroy');
+                Route::post('{compromisso}/repassar', 'repassar')->name('repassar');
+                Route::delete('{compromisso}/repassar', 'desfazerRepasse')->name('repassar.desfazer');
             });
         });
 

@@ -23,6 +23,7 @@ return [
         'cor_destaque' => '#D1D5DB',   // Fundos de realce (cor clara, nunca usada em texto)
         'cor_fundo' => '#F9FAFB',      // Fundo das páginas
         'cor_texto' => '#111827',      // Texto principal
+        'cor_suave' => '#E5E7EB',      // Plantões e compromissos na agenda (cor clara, nunca usada em texto)
         'fonte_titulo' => 'plus-jakarta-sans',
         'fonte_texto' => 'plus-jakarta-sans',
         'logo' => null,                // Caminho no disco "local" (storage/app/private/marcas/...)

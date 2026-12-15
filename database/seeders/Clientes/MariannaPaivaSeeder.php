@@ -30,12 +30,13 @@ class MariannaPaivaSeeder extends Seeder
             'especialidade' => 'Clínica Médica',
             'fuso_horario' => 'America/Sao_Paulo',
             'marca' => [
-                // Paleta da identidade visual (dez/2026). #E8D8BF também faz parte dela (ainda sem uso).
+                // Paleta da identidade visual (dez/2026).
                 'cor_primaria' => '#A86260',
                 'cor_secundaria' => '#A67743',
                 'cor_destaque' => '#BAAF8F',
                 'cor_fundo' => '#F4EBE2',
                 'cor_texto' => '#5D3D28',
+                'cor_suave' => '#E8D8BF',
                 'fonte_titulo' => 'amarna',
                 'fonte_texto' => 'plus-jakarta-sans',
                 // O logo é só o monograma "MP": o nome aparece escrito ao lado.

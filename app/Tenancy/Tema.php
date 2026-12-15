@@ -20,7 +20,7 @@ class Tema
         $padrao = config('tenancy.marca');
 
         // Cores inválidas voltam ao padrão, para nunca quebrar o CSS.
-        foreach (['cor_primaria', 'cor_secundaria', 'cor_destaque', 'cor_fundo', 'cor_texto'] as $chave) {
+        foreach (['cor_primaria', 'cor_secundaria', 'cor_destaque', 'cor_fundo', 'cor_texto', 'cor_suave'] as $chave) {
             if (! Cor::valida($marca[$chave] ?? null)) {
                 $marca[$chave] = $padrao[$chave];
             }
@@ -58,6 +58,7 @@ class Tema
             '--marca-secundaria' => $this->marca['cor_secundaria'],
             '--marca-destaque' => $this->marca['cor_destaque'],
             '--marca-fundo' => $fundo,
+            '--marca-suave' => $this->marca['cor_suave'],
             '--marca-texto' => $texto,
             // Cor do texto em cima de botões com a cor primária
             '--marca-sobre-primaria' => Cor::textoSobre($primaria),

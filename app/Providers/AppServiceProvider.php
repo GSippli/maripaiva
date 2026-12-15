@@ -60,5 +60,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('gerenciar-pacientes', fn (User $u) => $u->ehMedico());
         Gate::define('gerenciar-usuarios', fn (User $u) => $u->ehMedico());
         Gate::define('ver-auditoria', fn (User $u) => $u->ehMedico());
+        Gate::define('agenda-pessoal', fn (User $u) => $u->ehMedico());
     }
 }

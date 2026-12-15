@@ -164,6 +164,7 @@ O que o agendador faz a cada execução:
 |---|---|---|
 | `queue:work --stop-when-empty` | toda execução do cron | Envia as mensagens da fila e termina (máx. 50 s). |
 | `whatsapp:lembretes` | a cada ~10 min | Lembretes da véspera; não duplica se rodar várias vezes. |
+| `agenda:estender-repeticoes` | 1 vez por dia | Cria as próximas ocorrências dos plantões que se repetem (até `AGENDA_PESSOAL_MESES` meses à frente); não duplica. |
 | `auditoria:limpar` | 1 vez por dia | Apaga registros de auditoria mais antigos que `AUDITORIA_RETENCAO_DIAS`. |
 
 Confira o caminho do PHP 8.3 no servidor (`which php` via SSH). Em algumas contas é
@@ -284,6 +285,21 @@ Tudo pelo painel, com perfil **médico(a)**:
   "Selecionar versão do PHP → Extensões"). Sem GD, o aplicativo usa um ícone SVG com as iniciais.
 
 ---
+
+### 2.12 Plantões e agenda pessoal
+
+Menu **Plantões** (só para o perfil médico):
+
+- **Plantão, compromisso pessoal ou outro**, avulso ou repetido (toda semana ou a cada 2, 3 ou 4 semanas, em um ou mais dias). Plantão noturno ou de 24h: hora de término menor ou igual à de início = termina no dia seguinte.
+- Por padrão o período **bloqueia as consultas** em todos os consultórios (pacientes e secretária não conseguem marcar). Pode ser desmarcado.
+- **Repassar a um colega**: marca o dia como repassado (nome e contato), libera o horário para consultas e tira o plantão do calendário do celular. Também dá para anotar quando ela está **cobrindo** o plantão de alguém.
+- Alterar um dia só, ou a repetição inteira (vale de hoje em diante; dias mexidos à mão ou repassados ficam como estão). Encerrar a repetição a partir de uma data.
+- Ao salvar, o sistema **avisa as consultas já marcadas** naquele horário (não cancela nada sozinho).
+- Resumo do mês: quantidade e horas de plantão, repassados e cobrindo colegas.
+- A **secretária** vê na agenda apenas "Médica indisponível" e o horário; não vê onde nem o quê.
+- **Agenda no celular**: link privado (.ics) para assinar no Google Agenda ou no Calendário do iPhone. Leva plantões, compromissos e consultas **sem nome e sem telefone do paciente** (LGPD). Gerar um link novo invalida o anterior.
+
+Configuração opcional no `.env`: `AGENDA_PESSOAL_MESES` (padrão 6).
 
 ## 3. Deploy
 

@@ -6,11 +6,13 @@ use App\Enums\StatusAgendamento;
 use App\Http\Controllers\Controller;
 use App\Models\Agendamento;
 use App\Models\Bloqueio;
+use App\Models\Compromisso;
 use App\Models\Local;
 use App\Support\DataLocal;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
@@ -45,6 +47,15 @@ class AgendaController extends Controller
             ->orderBy('inicio')
             ->get();
 
+        // Agenda pessoal: a médica vê os dela por inteiro; a secretária só vê quando a médica
+        // está indisponível (sem descrição).
+        $verPessoal = Gate::allows('agenda-pessoal');
+        $compromissos = Compromisso::query()
+            ->when($verPessoal, fn ($q) => $q->ativos()->where('user_id', $request->user()->id), fn ($q) => $q->bloqueando())
+            ->sobrepondo($inicio, $fim)
+            ->orderBy('inicio')
+            ->get();
+
         $dias = [];
         for ($dia = $inicio; $dia->lessThan($fim); $dia = $dia->addDay()) {
             $chave = $dia->format('Y-m-d');
@@ -52,6 +63,7 @@ class AgendaController extends Controller
                 'data' => $dia,
                 'agendamentos' => $agendamentos->get($chave, collect()),
                 'bloqueios' => $bloqueios->filter(fn (Bloqueio $b) => $b->inicio->lessThan($dia->addDay()->utc()) && $b->fim->greaterThan($dia->utc()))->values(),
+                'compromissos' => $compromissos->filter(fn (Compromisso $c) => $c->inicio->lessThan($dia->addDay()->utc()) && $c->fim->greaterThan($dia->utc()))->values(),
             ];
         }
 
@@ -66,6 +78,7 @@ class AgendaController extends Controller
             'locais' => Local::orderBy('ordem')->orderBy('nome')->get(),
             'localId' => $localId,
             'cancelados' => $cancelados,
+            'verPessoal' => $verPessoal,
             'filtros' => array_filter(['local' => $localId, 'cancelados' => $cancelados ? 1 : null]),
         ]);
     }

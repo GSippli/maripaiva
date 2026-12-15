@@ -274,6 +274,9 @@ class AgendamentoController extends Controller
         foreach ($conflitos['agendamentos'] as $a) {
             $motivos[] = 'já existe consulta de '.$a->paciente->nome.' às '.DataLocal::local($a->inicio)->format('H:i');
         }
+        foreach ($conflitos['compromissos'] as $c) {
+            $motivos[] = 'a médica tem '.mb_strtolower($c->tipo->rotulo()).' das '.DataLocal::local($c->inicio)->format('H:i').' às '.DataLocal::local($c->fim)->format('H:i');
+        }
         foreach ($conflitos['bloqueios'] as $b) {
             $motivos[] = 'há um bloqueio'.($b->motivo ? ' ('.$b->motivo.')' : '');
         }

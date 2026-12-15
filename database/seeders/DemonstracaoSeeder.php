@@ -8,8 +8,10 @@ use App\Models\Local;
 use App\Models\Paciente;
 use App\Models\Tenant;
 use App\Models\TipoConsulta;
+use App\Models\User;
 use App\Services\Agenda\AgendarConsulta;
 use App\Services\Agenda\CalculadoraHorarios;
+use App\Services\AgendaPessoal\AgendaPessoal;
 use App\Tenancy\TenantAtual;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
@@ -41,6 +43,27 @@ class DemonstracaoSeeder extends Seeder
         $tenant = Tenant::where('slug', 'marianna-paiva')->firstOrFail();
 
         app(TenantAtual::class)->executarComo($tenant, function () use ($tenant) {
+            // Agenda pessoal de exemplo: plantão de 12h todo sábado e um plantão noturno avulso (repassado).
+            $medica = User::where('email', 'medico@exemplo.test')->first();
+            if ($medica) {
+                $pessoal = app(AgendaPessoal::class);
+                $hoje = CarbonImmutable::now($tenant->fuso())->startOfDay();
+                $pessoal->criarSerie($medica->id, [
+                    'tipo' => 'plantao', 'titulo' => 'Hospital Icaraí — Emergência', 'lugar' => 'Hospital Icaraí — Emergência',
+                    'data' => $hoje->format('Y-m-d'), 'hora_inicio' => '07:00', 'hora_fim' => '19:00',
+                    'dias_semana' => [6], 'intervalo_semanas' => 1, 'bloqueia_agenda' => true,
+                ]);
+                $noturno = $pessoal->criarAvulso($medica->id, [
+                    'tipo' => 'plantao', 'titulo' => 'UPA Centro (noturno)', 'lugar' => 'UPA Centro',
+                    'data' => $hoje->next(CarbonImmutable::FRIDAY)->format('Y-m-d'), 'hora_inicio' => '19:00', 'hora_fim' => '07:00', 'bloqueia_agenda' => true,
+                ]);
+                $pessoal->repassar($noturno, 'Dr. Paulo Lima', null);
+                $pessoal->criarAvulso($medica->id, [
+                    'tipo' => 'compromisso', 'titulo' => 'Congresso de Clínica Médica', 'lugar' => 'Centro de Convenções',
+                    'data' => $hoje->next(CarbonImmutable::THURSDAY)->format('Y-m-d'), 'hora_inicio' => '14:00', 'hora_fim' => '18:00', 'bloqueia_agenda' => true,
+                ]);
+            }
+
             $pacientes = collect(self::PACIENTES)->map(fn ($p) => Paciente::create(['nome' => $p[0], 'telefone' => $p[1]]));
             $tipos = TipoConsulta::where('ativo', true)->get();
             $locais = Local::where('ativo', true)->get();

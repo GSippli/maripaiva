@@ -5,9 +5,16 @@
 <x-layouts.painel titulo="Agenda">
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 class="font-titulo text-2xl font-semibold">Agenda</h1>
-        <x-painel.link-botao :href="route('painel.agendamentos.create', ['data' => $visao === 'dia' ? $data->format('Y-m-d') : $hoje->format('Y-m-d')])">
-            + Novo agendamento
-        </x-painel.link-botao>
+        <div class="flex flex-wrap gap-2">
+            @if ($verPessoal)
+                <x-painel.link-botao variante="secundario" :href="route('painel.agenda-pessoal.create', ['data' => $visao === 'dia' ? $data->format('Y-m-d') : $hoje->format('Y-m-d')])">
+                    + Plantão ou compromisso
+                </x-painel.link-botao>
+            @endif
+            <x-painel.link-botao :href="route('painel.agendamentos.create', ['data' => $visao === 'dia' ? $data->format('Y-m-d') : $hoje->format('Y-m-d')])">
+                + Novo agendamento
+            </x-painel.link-botao>
+        </div>
     </div>
 
     {{-- Navegação --}}
@@ -56,6 +63,10 @@
             </div>
         @endforeach
 
+        @foreach ($dia['compromissos'] as $c)
+            @include('painel.agenda._compromisso', ['c' => $c, 'completo' => true])
+        @endforeach
+
         <div class="space-y-3">
             @forelse ($dia['agendamentos'] as $a)
                 @include('painel.agenda._cartao', ['a' => $a])
@@ -79,6 +90,9 @@
                     @if ($dia['bloqueios']->isNotEmpty())
                         <p class="mb-2 rounded bg-amber-50 px-2 py-1 text-sm text-amber-950">Bloqueio{{ $dia['bloqueios']->first()->motivo ? ': '.$dia['bloqueios']->first()->motivo : '' }}</p>
                     @endif
+                    @foreach ($dia['compromissos'] as $c)
+                        @include('painel.agenda._compromisso', ['c' => $c, 'completo' => false])
+                    @endforeach
                     <ul class="space-y-1.5">
                         @forelse ($dia['agendamentos'] as $a)
                             <li>
@@ -89,7 +103,7 @@
                                 </a>
                             </li>
                         @empty
-                            <li class="text-sm text-texto/70">Livre</li>
+                            @if ($dia['compromissos']->isEmpty())<li class="text-sm text-texto/70">Livre</li>@endif
                         @endforelse
                     </ul>
                 </section>
@@ -110,7 +124,7 @@
                     @endphp
                     <a href="{{ $url(['visao' => 'dia', 'data' => $chave]) }}"
                        @class(['min-h-20 border-b border-r border-destaque/40 p-1.5 hover:bg-destaque/20 sm:min-h-24 sm:p-2', 'bg-gray-50 text-texto/70' => $foraDoMes, 'bg-amber-50' => ! $foraDoMes && $dia['bloqueios']->isNotEmpty()])
-                       aria-label="{{ $dia['data']->format('d/m') }}: {{ $qtd }} {{ $qtd === 1 ? 'consulta' : 'consultas' }}{{ $dia['bloqueios']->isNotEmpty() ? ', com bloqueio' : '' }}">
+                       aria-label="{{ $dia['data']->format('d/m') }}: {{ $qtd }} {{ $qtd === 1 ? 'consulta' : 'consultas' }}{{ $dia['bloqueios']->isNotEmpty() ? ', com bloqueio' : '' }}{{ $dia['compromissos']->isNotEmpty() ? ', '.($verPessoal ? $dia['compromissos']->pluck('titulo')->implode(', ') : 'médica indisponível') : '' }}">
                         <span @class(['inline-flex h-7 w-7 items-center justify-center rounded-full text-sm font-semibold', 'bg-primaria text-sobre-primaria' => $ehHoje])>{{ $dia['data']->day }}</span>
                         @if ($qtd)
                             <span class="mt-1 block rounded-md bg-primaria/15 px-1 text-center text-xs font-semibold text-primaria-escura sm:text-sm">
@@ -120,6 +134,11 @@
                         @if ($dia['bloqueios']->isNotEmpty())
                             <span class="mt-1 hidden text-xs text-amber-950 sm:block">Bloqueio</span>
                         @endif
+                        @foreach ($dia['compromissos']->take(2) as $c)
+                            <span @class(['mt-1 block truncate rounded-md bg-suave px-1 text-xs font-medium', 'line-through opacity-70' => $c->repassado()])>
+                                {{ $verPessoal ? $c->titulo : 'Indisponível' }}
+                            </span>
+                        @endforeach
                     </a>
                 @endforeach
             </div>

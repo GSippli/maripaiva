@@ -21,6 +21,7 @@
     --marca-secundaria: #6b7280;
     --marca-destaque: #d1d5db;
     --marca-fundo: #f9fafb;
+    --marca-suave: #e5e7eb;
     --marca-texto: #111827;
     --marca-sobre-primaria: #ffffff;
     --fonte-titulo: ui-sans-serif, system-ui, sans-serif;
@@ -33,6 +34,7 @@
     --color-secundaria: var(--marca-secundaria);
     --color-destaque: var(--marca-destaque);
     --color-fundo: var(--marca-fundo);
+    --color-suave: var(--marca-suave);
     --color-texto: var(--marca-texto);
     --color-sobre-primaria: var(--marca-sobre-primaria);
 

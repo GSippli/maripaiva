@@ -25,6 +25,7 @@ class MarcaController extends Controller
         'cor_destaque' => 'Cor de destaque (fundos claros)',
         'cor_fundo' => 'Fundo das páginas',
         'cor_texto' => 'Texto',
+        'cor_suave' => 'Cor suave (plantões e compromissos)',
     ];
 
     public function __construct(private TenantAtual $tenantAtual, private ArquivosDaMarca $arquivos, private Auditoria $auditoria) {}

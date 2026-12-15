@@ -4,6 +4,7 @@ namespace App\Services\Agenda;
 
 use App\Models\Agendamento;
 use App\Models\Bloqueio;
+use App\Models\Compromisso;
 use App\Models\HorarioAtendimento;
 use App\Models\Local;
 use App\Models\Tenant;
@@ -21,6 +22,8 @@ use Illuminate\Support\Collection;
  *  - Um horário é ocupado por qualquer agendamento não cancelado, EM QUALQUER LOCAL
  *    (o médico não está em dois lugares ao mesmo tempo).
  *  - Bloqueios sem local valem para todos os locais.
+ *  - Plantões e compromissos da médica (agenda pessoal) também ocupam o horário, em todos os locais,
+ *    a não ser que tenham sido repassados a um colega ou marcados para não bloquear.
  *  - Regras do paciente (agendamento online): antecedência mínima e limite de dias no futuro.
  *    No painel essas duas regras não se aplicam.
  *
@@ -154,6 +157,8 @@ class CalculadoraHorarios
                 ->where('fim', '>', $inicio->utc())
                 ->where(fn ($q) => $q->whereNull('local_id')->orWhere('local_id', $local->id))
                 ->get(),
+            // Plantões e compromissos da médica valem para todos os locais.
+            'compromissos' => Compromisso::bloqueando()->sobrepondo($inicio, $fim)->get(),
         ];
     }
 
@@ -190,7 +195,12 @@ class CalculadoraHorarios
             ->get(['inicio', 'fim'])
             ->map(fn ($b) => [$b->inicio, $b->fim]);
 
-        return $agendamentos->concat($bloqueios)->all();
+        $compromissos = Compromisso::bloqueando()
+            ->sobrepondo($de, $ate)
+            ->get(['inicio', 'fim'])
+            ->map(fn ($c) => [$c->inicio, $c->fim]);
+
+        return $agendamentos->concat($bloqueios)->concat($compromissos)->all();
     }
 
     /**

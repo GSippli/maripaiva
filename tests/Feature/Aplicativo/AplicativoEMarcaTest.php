@@ -39,7 +39,7 @@ class AplicativoEMarcaTest extends TestCase
             'nome' => 'Dra. Marianna Paiva', 'especialidade' => 'Clínica Médica', 'registro_profissional' => 'CRM-RJ 123',
             'nome_curto' => 'Dra. Marianna',
             'cor_primaria' => '#a86260', 'cor_secundaria' => '#A67743', 'cor_destaque' => '#B9B08F',
-            'cor_fundo' => '#FAF7F2', 'cor_texto' => '#2E2624',
+            'cor_fundo' => '#FAF7F2', 'cor_texto' => '#2E2624', 'cor_suave' => '#E8D8BF',
             'fonte_titulo' => 'amarna', 'fonte_texto' => 'plus-jakarta-sans',
         ], $extra);
     }

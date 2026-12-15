@@ -27,12 +27,13 @@ class User extends Authenticatable
 
     protected $fillable = ['name', 'email', 'password', 'perfil', 'ativo'];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'token_calendario_hash', 'token_calendario_cifrado'];
 
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
+            'token_calendario_cifrado' => 'encrypted',
             'ultimo_acesso_em' => 'datetime',
             'password' => 'hashed',
             'perfil' => Perfil::class,

@@ -20,6 +20,12 @@ Schedule::command('auditoria:limpar')
     ->when(fn () => Periodicidade::deveRodar('auditoria:limpar', minutos: 24 * 60))
     ->withoutOverlapping();
 
+// Repetições de plantões e compromissos: completa os próximos meses uma vez por dia.
+Schedule::command('agenda:estender-repeticoes')
+    ->everyMinute()
+    ->when(fn () => Periodicidade::deveRodar('agenda:estender-repeticoes', minutos: 24 * 60))
+    ->withoutOverlapping();
+
 // Lembretes de WhatsApp da véspera: verifica a cada ~10 minutos (idempotente).
 Schedule::command('whatsapp:lembretes')
     ->everyMinute()
