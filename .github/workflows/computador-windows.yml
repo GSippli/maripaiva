@@ -135,12 +135,14 @@ jobs:
 
           Stop-Process -Id $servidor.Id
           Write-Host 'Pacote testado: preparação, página do paciente, login e painel funcionando.'
+          exit 0
 
       - name: Publicar em Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete computador-windows --yes --cleanup-tag 2>$null
+          $global:LASTEXITCODE = 0
           $notas = @"
           Cópia de teste da agenda para rodar no Windows, sem internet e sem instalar nada.
           Baixe o arquivo **$env:ARQUIVO**, descompacte e dê dois cliques em **Abrir agenda**.
