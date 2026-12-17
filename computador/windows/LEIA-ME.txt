@@ -1,0 +1,42 @@
+AGENDA DA DRA. MARIANNA PAIVA - CÓPIA DE TESTE PARA COMPUTADOR (WINDOWS)
+=========================================================================
+
+Esta é uma cópia completa do aplicativo para testar e mostrar, rodando só neste
+computador. Não precisa de internet nem de instalar nada.
+
+IMPORTANTE
+- Os pacientes NÃO conseguem agendar por esta cópia: ela só existe neste computador.
+- Os dados são fictícios. Nenhum WhatsApp ou e-mail é enviado de verdade.
+- Não cadastre dados reais de pacientes aqui.
+
+COMO ABRIR
+1. Dê dois cliques em "Abrir agenda".
+   - Na primeira vez o Windows pode mostrar "O Windows protegeu o computador".
+     Clique em "Mais informações" e depois em "Executar assim mesmo".
+   - Na primeira vez a preparação leva até um minuto.
+2. Abre uma janela preta (deixe aberta, pode minimizar) e a agenda abre numa
+   janela própria.
+3. A tela de entrada mostra os usuários de teste e a senha:
+   - Médica (acesso total): medico@exemplo.test
+   - Secretária (apenas agenda): secretaria@exemplo.test
+4. Para ver a parte do paciente, abra http://127.0.0.1:8765 no navegador
+   (ou clique no nome da médica no topo da tela de entrada).
+
+COMO FECHAR
+- Feche a janela da agenda e depois a janela preta.
+
+OUTROS ATALHOS
+- "Criar atalho na area de trabalho": cria um ícone "Agenda Dra. Marianna (teste)"
+  na área de trabalho.
+- "Recomecar com dados de exemplo": apaga tudo o que foi cadastrado e cria de novo
+  os dados de exemplo, com datas atualizadas.
+
+VERSÃO NOVA
+Quando houver novidades, baixe o arquivo de novo no GitHub (Releases), descompacte
+numa pasta nova e apague a antiga. Os dados de teste da cópia antiga não passam
+para a nova.
+
+SE ALGO DER ERRADO
+- "Endereço já em uso" ou a agenda não abre: veja se já não há outra janela preta
+  da agenda aberta.
+- Os registros de erro ficam em sistema\app\storage\logs.

@@ -89,6 +89,14 @@ ficam no banco (tabela `tenants` e tabelas relacionadas) ou em `config/` com val
 - Só a própria médica vê e altera os seus (gate `agenda-pessoal` + `user_id`). A secretária vê só "Médica indisponível".
 - Calendário do celular (.ics): token de 48 caracteres (hash + cifrado em `users`). Consultas vão **sem nome e telefone**.
 
+## Cópia para computador (Windows)
+
+- Só para teste e demonstração (APP_ENV=demo, dados fictícios). Arquivos em `computador/windows/`;
+  montada, testada num Windows e publicada em Releases pelo workflow `computador-windows.yml`.
+- Links enviados para fora usam `Tenant::urlBase()` (https do domínio; o APP_URL quando ele aponta para o
+  próprio domínio, como `http://127.0.0.1:8765`). Não montar `'https://'.$dominio` à mão.
+- Arquivos `.bat`/`.ps1`/`.txt` dessa pasta ficam com fim de linha CRLF (`.gitattributes`).
+
 ## Fora do escopo (não implementar sem pedido explícito)
 
 - Prontuário eletrônico, receitas, qualquer dado clínico

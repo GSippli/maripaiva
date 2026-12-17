@@ -76,6 +76,10 @@ return [
     // Versão de demonstração (APP_ENV=demo): senha dos usuários de exemplo.
     'demo' => [
         'senha' => env('DEMO_SENHA'),
+        // Mostrar a senha na tela de login (só na cópia para computador, com dados fictícios).
+        'mostrar_senha' => (bool) env('DEMO_MOSTRAR_SENHA', false),
+        // Texto da faixa de aviso exibida no topo de todas as telas.
+        'aviso' => env('DEMO_AVISO', 'Versão de demonstração: dados fictícios, apagados periodicamente. Nenhuma mensagem é enviada de verdade.'),
     ],
 
     /*

@@ -14,7 +14,11 @@
             <p class="font-semibold">Usuários de teste</p>
             <p class="mt-1">Médica (acesso total): <strong>medico@exemplo.test</strong></p>
             <p>Secretária (apenas agenda): <strong>secretaria@exemplo.test</strong></p>
-            <p class="mt-1 text-texto/80">A senha foi definida ao publicar a demonstração.</p>
+            @if (config('tenancy.demo.mostrar_senha') && config('tenancy.demo.senha'))
+                <p class="mt-1">Senha: <strong>{{ config('tenancy.demo.senha') }}</strong></p>
+            @else
+                <p class="mt-1 text-texto/80">A senha foi definida ao publicar a demonstração.</p>
+            @endif
         </div>
     @endif
 </x-layouts.acesso>

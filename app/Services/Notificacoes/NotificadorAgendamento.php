@@ -109,7 +109,7 @@ class NotificadorAgendamento
             'data' => DataLocal::porExtenso($agendamento->inicio),
             'hora' => $inicio->format('H:i'),
             'local' => $local->endereco ? $local->nome.' ('.$local->endereco.')' : $local->nome,
-            'link' => $agendamento->linkDoPaciente() ?? 'https://'.$tenant->dominioPrincipal(),
+            'link' => $agendamento->linkDoPaciente() ?? $tenant->urlBase(),
         ];
 
         $chave = $tipo === TipoNotificacao::Confirmacao ? 'confirmacao' : 'lembrete';

@@ -87,4 +87,26 @@ class Tenant extends Model
         return $this->dominios->firstWhere('principal', true)?->dominio
             ?? $this->dominios->first()?->dominio;
     }
+
+    /**
+     * Endereço base dos links enviados para fora (WhatsApp, e-mail, link do paciente).
+     * Em produção é sempre https://{domínio principal}. Quando o APP_URL aponta para o
+     * próprio domínio principal (ex.: cópia no computador, http://127.0.0.1:8765),
+     * usa o APP_URL, mantendo esquema e porta.
+     */
+    public function urlBase(): string
+    {
+        $dominio = $this->dominioPrincipal();
+        $appUrl = rtrim((string) config('app.url'), '/');
+
+        if (! $dominio) {
+            return $appUrl;
+        }
+
+        if (parse_url($appUrl, PHP_URL_HOST) === $dominio) {
+            return $appUrl;
+        }
+
+        return 'https://'.$dominio;
+    }
 }

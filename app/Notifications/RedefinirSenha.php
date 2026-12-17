@@ -20,9 +20,8 @@ class RedefinirSenha extends Notification
 
     public function toMail(User $usuario): MailMessage
     {
-        $dominio = $usuario->tenant->dominioPrincipal();
         $caminho = route('password.reset', ['token' => $this->token, 'email' => $usuario->email], false);
-        $url = ($dominio ? 'https://'.$dominio : rtrim(config('app.url'), '/')).$caminho;
+        $url = $usuario->tenant->urlBase().$caminho;
         $minutos = config('auth.passwords.'.config('auth.defaults.passwords').'.expire');
 
         return (new MailMessage)

@@ -1,0 +1,152 @@
+# Monta a CÓPIA PARA COMPUTADOR (Windows): app pronto + PHP portátil, num .zip.
+# Testa o pacote num Windows de verdade e publica em Releases (tag "computador-windows").
+# Só para teste e demonstração, com dados fictícios. Não é o deploy da HostGator.
+name: Cópia para computador (Windows)
+
+on:
+  push:
+    branches: [desenvolvimento]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: computador-windows
+  cancel-in-progress: true
+
+jobs:
+  montar:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PASTA: agenda-marianna-teste
+      ARQUIVO: agenda-marianna-teste-windows.zip
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, pdo_sqlite, gd, zip, fileinfo
+          coverage: none
+          tools: composer
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Dependências PHP (sem as de desenvolvimento)
+        run: composer install --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader
+
+      - name: Build do front-end
+        run: |
+          npm ci
+          npm run build
+
+      - name: Baixar o PHP portátil para Windows (8.3)
+        run: |
+          $versoes = Invoke-RestMethod https://windows.php.net/downloads/releases/releases.json
+          $zip = $versoes.'8.3'.'nts-vs16-x64'.zip.path
+          Write-Host "PHP: $zip"
+          Invoke-WebRequest "https://windows.php.net/downloads/releases/$zip" -OutFile php.zip
+          Expand-Archive php.zip -DestinationPath "pacote/$env:PASTA/sistema/php"
+
+      - name: Montar o pacote
+        run: |
+          $raiz = "pacote/$env:PASTA"
+          $sistema = "$raiz/sistema"
+          $php = "$sistema/php"
+
+          # php.ini: extensões necessárias; a pasta "ext" vem da variável definida pelo "Abrir agenda".
+          Copy-Item "$php/php.ini-production" "$php/php.ini"
+          @(
+            '',
+            '; --- Agenda (cópia para computador) ---',
+            'extension_dir = "${PHP_EXT_DIR}"',
+            'extension=curl', 'extension=fileinfo', 'extension=gd', 'extension=intl',
+            'extension=mbstring', 'extension=openssl', 'extension=pdo_sqlite',
+            'extension=sqlite3', 'extension=zip', 'extension=sodium',
+            'memory_limit = 512M',
+            'date.timezone = UTC',
+            'upload_max_filesize = 10M',
+            'post_max_size = 12M'
+          ) | Add-Content "$php/php.ini" -Encoding ascii
+
+          # Bibliotecas do Visual C++ junto do php.exe (para PCs que não as têm instaladas).
+          foreach ($dll in 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll') {
+            Copy-Item "C:/Windows/System32/$dll" $php
+          }
+
+          # O app (sem .git, testes e arquivos de desenvolvimento).
+          robocopy . "$sistema/app" /E /NFL /NDL /NJH /NJS /NP `
+            /XD .git .github node_modules tests pacote computador `
+            /XF .env php.zip
+          if ($LASTEXITCODE -ge 8) { exit 1 }
+
+          Copy-Item computador/windows/preparar.php, computador/windows/ambiente.env, computador/windows/abrir-janela.ps1 $sistema
+          Copy-Item "computador/windows/Abrir agenda.bat", "computador/windows/Recomecar com dados de exemplo.bat", `
+            "computador/windows/Criar atalho na area de trabalho.bat", computador/windows/LEIA-ME.txt $raiz
+          php computador/windows/criar-icone.php database/seeders/Clientes/arquivos/marianna-paiva/logo.png "$sistema/agenda.ico"
+
+          Compress-Archive -Path $raiz -DestinationPath $env:ARQUIVO
+          Write-Host ("Tamanho: {0:N0} MB" -f ((Get-Item $env:ARQUIVO).Length / 1MB))
+
+      - name: Testar o pacote como um usuário faria
+        run: |
+          Expand-Archive $env:ARQUIVO -DestinationPath "C:/Teste Agenda"
+          $base = "C:/Teste Agenda/$env:PASTA/sistema"
+          $env:PHPRC = "$base/php"
+          $env:PHP_EXT_DIR = "$base/php/ext"
+          $php = "$base/php/php.exe"
+
+          & $php -m
+          foreach ($ext in 'pdo_sqlite', 'intl', 'mbstring', 'gd', 'openssl', 'fileinfo') {
+            if (-not ((& $php -m) -contains $ext)) { throw "Extensão ausente: $ext" }
+          }
+
+          & $php "$base/preparar.php"
+          if ($LASTEXITCODE -ne 0) { throw "Preparação falhou ($LASTEXITCODE)" }
+
+          $servidor = Start-Process -FilePath $php -PassThru -NoNewWindow `
+            -WorkingDirectory "$base/app/public" `
+            -ArgumentList '-S', '127.0.0.1:8765', "`"$base/app/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php`""
+          Start-Sleep -Seconds 3
+
+          $inicio = Invoke-WebRequest http://127.0.0.1:8765/ -UseBasicParsing
+          if ($inicio.Content -notmatch 'Marianna') { throw 'Página do paciente sem a marca' }
+
+          $login = Invoke-WebRequest http://127.0.0.1:8765/painel/entrar -UseBasicParsing -SessionVariable sessao
+          $token = [regex]::Match($login.Content, 'name="_token" value="([^"]+)"').Groups[1].Value
+          $senha = (Select-String -Path "$base/app/.env" -Pattern '^DEMO_SENHA=(.+)$').Matches[0].Groups[1].Value
+          if ($login.Content -notmatch [regex]::Escape($senha)) { throw 'Senha de teste não aparece na tela de entrada' }
+
+          Invoke-WebRequest http://127.0.0.1:8765/painel/entrar -Method Post -WebSession $sessao -UseBasicParsing `
+            -Body @{ _token = $token; email = 'medico@exemplo.test'; password = $senha } | Out-Null
+          $painel = Invoke-WebRequest http://127.0.0.1:8765/painel/agenda-pessoal -WebSession $sessao -UseBasicParsing
+          if ($painel.Content -notmatch 'Plant') { throw 'Painel não abriu depois do login' }
+
+          & $php "$base/preparar.php"
+          if ($LASTEXITCODE -ne 2) { throw 'Não detectou a agenda já aberta' }
+
+          Stop-Process -Id $servidor.Id
+          Write-Host 'Pacote testado: preparação, página do paciente, login e painel funcionando.'
+
+      - name: Publicar em Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete computador-windows --yes --cleanup-tag 2>$null
+          $notas = @"
+          Cópia de teste da agenda para rodar no Windows, sem internet e sem instalar nada.
+          Baixe o arquivo **$env:ARQUIVO**, descompacte e dê dois cliques em **Abrir agenda**.
+          Instruções completas no LEIA-ME.txt dentro do arquivo. Dados fictícios: não use dados reais.
+
+          Versão do código: $env:GITHUB_SHA (branch $env:GITHUB_REF_NAME).
+          "@
+          gh release create computador-windows $env:ARQUIVO --prerelease --target $env:GITHUB_SHA `
+            --title 'Cópia para computador (Windows)' --notes $notas

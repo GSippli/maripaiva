@@ -9,3 +9,8 @@
 /.github export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore
+
+# Atalhos do Windows (cópia para computador) precisam de fim de linha CRLF.
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+computador/windows/*.txt text eol=crlf

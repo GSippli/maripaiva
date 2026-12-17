@@ -327,3 +327,33 @@ Para publicar:
 
 O plano gratuito "dorme" após uns 15 minutos sem acesso: a primeira visita depois disso leva cerca de 1 minuto.
 Cada novo envio ao branch `desenvolvimento` publica a demonstração de novo (e apaga os dados de teste).
+
+## 6. Cópia para computador (Windows)
+
+Uma cópia completa do app para **testar e mostrar** num computador Windows, sem internet e sem instalar nada.
+Os pacientes não conseguem agendar por ela (só existe naquele computador) e nenhum WhatsApp ou e-mail é enviado.
+
+**Como baixar e usar**
+
+1. No GitHub, abra **Releases** → **Cópia para computador (Windows)** e baixe `agenda-marianna-teste-windows.zip`.
+2. Clique com o botão direito no arquivo → **Extrair tudo**.
+3. Na pasta extraída, dê dois cliques em **Abrir agenda**. Se aparecer "O Windows protegeu o computador",
+   clique em **Mais informações** → **Executar assim mesmo**.
+4. A primeira abertura leva até um minuto. A agenda abre numa janela própria (Microsoft Edge em modo aplicativo),
+   e a tela de entrada mostra os usuários de teste e a senha.
+5. Para encerrar, feche a janela da agenda e a janela preta.
+
+Outros atalhos na pasta: **Criar atalho na area de trabalho** e **Recomecar com dados de exemplo**.
+Instruções para quem vai usar: `LEIA-ME.txt` dentro do pacote.
+
+**Como funciona**
+
+- O workflow `.github/workflows/computador-windows.yml` roda a cada envio ao branch `desenvolvimento`
+  (ou manualmente em Actions). Ele monta o app sem dependências de desenvolvimento, o CSS/JS já compilado
+  e o PHP 8.3 portátil oficial (windows.php.net), testa o pacote num Windows (preparação, página do paciente,
+  login e painel) e publica o `.zip` na release `computador-windows`, substituindo a anterior.
+- Arquivos da cópia em `computador/windows/`: `Abrir agenda.bat` (sobe o servidor embutido do PHP em
+  `127.0.0.1:8765`), `preparar.php` (primeira vez: `.env`, chave, senha de teste aleatória, banco SQLite com
+  dados de exemplo), `ambiente.env` (modo `demo`, domínio `127.0.0.1`, sem segredos) e o gerador do ícone.
+- A senha de teste e a chave são geradas no próprio computador na primeira abertura; nada disso fica no repositório.
+- Uma versão nova é uma pasta nova: os dados de teste da cópia antiga não passam para ela.

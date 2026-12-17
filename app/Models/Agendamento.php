@@ -89,9 +89,8 @@ class Agendamento extends Model
             return null;
         }
 
-        $dominio = $this->tenant?->dominioPrincipal();
         $caminho = route('consulta.ver', $this->token_gestao_cifrado, absolute: false);
 
-        return $dominio ? 'https://'.$dominio.$caminho : url($caminho);
+        return $this->tenant ? $this->tenant->urlBase().$caminho : url($caminho);
     }
 }
