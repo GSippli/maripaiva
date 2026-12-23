@@ -5,6 +5,7 @@ services:
     name: maripaiva-demo
     runtime: docker
     plan: free
+    region: virginia # mais perto do Brasil entre as regiões do Render
     branch: desenvolvimento
     dockerfilePath: ./Dockerfile
     autoDeploy: true
