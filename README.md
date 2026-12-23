@@ -322,7 +322,8 @@ Para publicar:
 
 1. Crie uma conta gratuita em render.com e conecte o GitHub.
 2. **New → Blueprint**, escolha o repositório `maripaiva` (branch `desenvolvimento`).
-3. Informe `DEMO_SENHA` (a senha dos usuários `medico@exemplo.test` e `secretaria@exemplo.test`).
+3. A senha dos usuários `medico@exemplo.test` e `secretaria@exemplo.test` (`DEMO_SENHA`) é gerada pelo Render:
+   veja ou troque em **Environment**, no painel do serviço.
 4. Aguarde a construção e abra o endereço `https://….onrender.com`.
 
 O plano gratuito "dorme" após uns 15 minutos sem acesso: a primeira visita depois disso leva cerca de 1 minuto.

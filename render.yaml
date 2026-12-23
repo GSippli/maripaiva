@@ -16,8 +16,9 @@ services:
         value: "false"
       - key: APP_KEY
         generateValue: true
+      # Senha dos usuários de teste: gerada pelo Render. Ver ou trocar em Environment, no painel do Render.
       - key: DEMO_SENHA
-        sync: false
+        generateValue: true
       - key: TRUSTED_PROXIES
         value: "*"
       - key: LOG_CHANNEL
